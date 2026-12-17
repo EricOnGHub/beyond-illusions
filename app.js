@@ -64,6 +64,16 @@ function filtered(){
  const q=state.search.toLowerCase();
  return state.stories.filter(x=>(state.category==="Home"||state.category==="Analysis"||x.category===state.category)&&[x.title,x.description,x.category].join(" ").toLowerCase().includes(q));
 }
+function updateHero(story){
+ if(!story)return;
+ const hero=$("#hero-story");
+ hero.querySelector("h1").textContent=story.title;
+ hero.querySelector(".hero-content p").textContent=story.description;
+ hero.querySelector(".eyebrow").textContent=story.preview?"FEATURED ANALYSIS · EDITORIAL PREVIEW":"FEATURED ANALYSIS · PUBLISHED ON SUBSTACK";
+ hero.querySelector("[data-story]").dataset.story=story.slug;
+ hero.querySelector("[data-story]").innerHTML=story.preview?"Explore the framework →":"Read the analysis →";
+ hero.style.backgroundImage="url("+JSON.stringify(safeImage(story.image))+")";
+}
 function renderNav(){
  $("#nav-links").innerHTML=CATEGORIES.map(c=>'<button type="button" data-nav="'+esc(c)+'" class="'+(c===state.category?"active":"")+'">'+esc(c)+'</button>').join("");
 }
@@ -129,7 +139,7 @@ async function loadConfiguration(){
 async function loadFeed(){
  try{const r=await fetch("data/substack.json",{cache:"no-store"});if(!r.ok)return;
   const imported=fromFeed(await r.json());
-  if(imported.length){state.stories=[...imported,...PREVIEWS];state.liveCount=imported.length;render()}
+  if(imported.length){state.stories=[...imported,...PREVIEWS];state.liveCount=imported.length;updateHero(imported[0]);render()}
  }catch(e){console.info("No imported Substack articles yet")}
 }
 initializeEvents();render();Promise.all([loadConfiguration(),loadFeed()]).then(currentRoute);
