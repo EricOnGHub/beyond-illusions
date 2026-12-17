@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#061522">
+  <meta name="description" content="Beyond Illusions — independent analysis of global events through economics, law, history and capital flows.">
+  <meta property="og:title" content="Beyond Illusions | Decoding the World">
+  <meta property="og:description" content="Facts. Context. Analysis. Global affairs beyond the headlines.">
+  <meta property="og:type" content="website">
+  <title>Beyond Illusions — Decoding the World</title>
+  <link rel="icon" href="assets/globe.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="topline"><span>INDEPENDENT GLOBAL AFFAIRS & ECONOMIC ANALYSIS</span><span id="today"></span></div>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./" aria-label="Beyond Illusions home">
+        <img class="brand-globe" src="assets/globe.svg" alt="">
+        <span class="brand-name">BEYOND<br>ILLUSIONS</span>
+      </a>
+      <div class="mast-divider" aria-hidden="true"></div>
+      <div class="mast-message"><strong>DECODING THE WORLD—ONE EVENT AT A TIME</strong><span>NEWS &nbsp;•&nbsp; ANALYSIS &nbsp;•&nbsp; ECONOMICS &nbsp;•&nbsp; CAPITAL FLOWS</span></div>
+      <div class="header-actions">
+        <button id="search-toggle" class="icon-button" aria-label="Search articles" title="Search">⌕</button>
+        <a id="header-subscribe" class="button button-gold" href="#newsletter">Subscribe <span aria-hidden="true">↗</span></a>
+        <button id="mobile-menu" class="icon-button mobile-menu" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+  </header>
+  <nav class="site-nav" aria-label="Primary navigation"><div class="nav-inner" id="nav-links"></div></nav>
+  <div class="search-panel" id="search-panel" hidden><div class="container search-inner"><label for="search-input">Search Beyond Illusions</label><input id="search-input" type="search" placeholder="Search articles, industries, countries, capital flows…" autocomplete="off"><button id="search-close" aria-label="Close search">×</button></div></div>
+  <div class="briefing-strip"><span class="strip-label">THE BRIEFING</span><span class="strip-copy">Follow the facts. Examine the incentives. Understand the capital behind the headlines.</span><span class="strip-accent">FACTS / CONTEXT / ANALYSIS</span></div>
+  <main id="main">
+    <div class="container content-top"><span>BEYOND ILLUSIONS <span class="gold-text">/</span> THE WORLD EXPLAINED</span><span class="issue-date">AN INDEPENDENT PUBLICATION</span></div>
+    <section class="container featured-grid" id="featured-section" aria-label="Featured analysis">
+      <div class="featured-main" id="hero-story">
+        <div class="featured-shading"></div><div class="hero-content">
+          <div class="eyebrow light-gold">FEATURED ANALYSIS <span class="eyebrow-rule"></span> EDITORIAL PREVIEW</div>
+          <h1>Tariffs, Trade, and Global Power</h1>
+          <p>Examining the economic interests, capital flows and strategic industries behind great-power competition.</p>
+          <button class="button button-gold" data-story="tariffs-trade-global-power">Explore the framework <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <aside class="featured-aside">
+        <div class="newsletter-card" id="newsletter">
+          <div class="eyebrow">THE BEYOND ILLUSIONS BRIEFING</div>
+          <h2>See beyond the headlines.</h2>
+          <p>Original perspectives on the global economy, political power and the movement of capital.</p>
+          <button class="button button-dark subscribe-action">Subscribe to the briefing <span aria-hidden="true">↗</span></button>
+          <small>Published through Substack. No email collected on this site.</small>
+        </div>
+        <div class="aside-title"><span>LATEST ANALYSIS</span><span class="gold-dash"></span></div>
+        <div id="latest-list" class="latest-list"></div>
+      </aside>
+    </section>
+    <section class="container section-spacing" id="articles-section">
+      <div class="section-heading"><div><span class="eyebrow">IN-DEPTH PERSPECTIVES</span><h2 id="articles-title">Top Stories</h2></div><button class="text-link" id="all-articles">View all analysis <span aria-hidden="true">→</span></button></div>
+      <div class="filter-row" id="filter-row" aria-label="Filter articles"></div>
+      <div class="story-grid" id="story-grid"></div>
+      <p class="empty-state" id="empty-state" hidden>No articles match this search. Try another topic or section.</p>
+    </section>
+    <section class="dark-feature" id="capital-feature"><div class="container dark-feature-inner">
+      <div><span class="eyebrow light-gold">OUR DISTINCTIVE LENS</span><h2>Follow the capital.<br><em>Understand the power.</em></h2><p>Governments, companies, private equity, venture capital and sovereign wealth funds are connected by incentives and investment. We trace those relationships to explain why events unfold.</p><button class="button button-outline" data-category="Capital Flows">Explore Capital Flows <span aria-hidden="true">→</span></button></div>
+      <div class="world-art" aria-hidden="true"><img src="assets/globe.svg" alt=""><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><div class="world-label label-one">CAPITAL</div><div class="world-label label-two">INFLUENCE</div><div class="world-label label-three">GLOBAL MARKETS</div></div>
+    </div></section>
+    <section class="container split-bottom section-spacing">
+      <div class="podcast-panel" id="podcast"><div class="podcast-art"><div class="microphone" aria-hidden="true">♩</div></div><div class="podcast-copy"><div class="eyebrow light-gold">LISTEN / WATCH</div><h2>Beyond Illusions <em>Podcast</em></h2><p>Long-form conversations and analysis of the economic, legal and geopolitical forces shaping our world.</p><div class="podcast-links"><a id="youtube-link" href="#podcast" class="button button-gold">YouTube ↗</a><a id="spotify-link" href="#podcast" class="button button-outline">Spotify ↗</a></div></div></div>
+      <div class="method-panel"><span class="eyebrow">HOW WE ANALYZE</span><h2>Five steps. A clearer picture.</h2><ol><li><span>01</span> The issue or question</li><li><span>02</span> Governing law, rules or principles</li><li><span>03</span> Historical context and key players</li><li><span>04</span> Analysis, evidence and competing claims</li><li><span>05</span> Conclusion and implications</li></ol><a href="#about" class="text-link">Our editorial approach →</a></div>
+    </section>
+    <section class="about-band" id="about"><div class="container about-inner"><div><span class="eyebrow light-gold">ABOUT THE PUBLICATION</span><h2>Clarity in a world<br>of competing narratives.</h2></div><div><p>Beyond Illusions is an independent publication examining major news and global events through economics, law, history and capital flows. Our objective is not to tell readers what to think. It is to provide context and analysis so they can draw informed conclusions.</p><p class="about-signoff">FACTS. CONTEXT. ANALYSIS.</p></div></div></section>
+  </main>
+  <footer><div class="container footer-inner"><div><div class="footer-brand"><img src="assets/globe.svg" alt=""><span>BEYOND ILLUSIONS</span></div><p>DECODING THE WORLD—ONE EVENT AT A TIME</p></div><div class="footer-links"><a href="#articles-section">Analysis</a><a href="#capital-feature">Capital Flows</a><a href="#podcast">Podcast</a><a href="#about">About</a><a href="#newsletter">Newsletter</a></div></div><div class="container footer-bottom"><span>© <span id="year"></span> Beyond Illusions. All rights reserved.</span><span>Independent analysis · Editorial previews clearly identified</span></div></footer>
+  <section class="article-view" id="article-view" hidden aria-label="Article details"><div class="container article-layout"><button class="back-link" id="article-back">← Back to newspaper</button><div id="article-body"></div></div></section>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
