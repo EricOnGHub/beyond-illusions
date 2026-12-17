@@ -7,7 +7,21 @@
     "description": "How the West Turned a Corrupt, Oligarchic State into a Symbol of Democratic Virtue",
     "category": "Geopolitics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-illusion-of-ukrainian-democracy-d35a3a8b8b/"
+    "page": "articles/the-illusion-of-ukrainian-democracy-d35a3a8b8b/",
+    "tags": {
+      "countries": [
+        "Ukraine",
+        "Russia"
+      ],
+      "regions": [],
+      "topics": [
+        "Democracy",
+        "Governance",
+        "Oligarchy"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    }
   },
   {
     "title": "The Death of International Justice: America Kills the Rules-Based Order",
@@ -17,7 +31,22 @@
     "description": "The US helped build a world in which international law was supposed to constrain power. Its sanctions against the ICC expose what happens when those constraints reach Washington and its allies.",
     "category": "Law & Policy",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-death-of-international-justice-america-kills-the-rules-based-order-7158fa337b/"
+    "page": "articles/the-death-of-international-justice-america-kills-the-rules-based-order-7158fa337b/",
+    "tags": {
+      "countries": [
+        "United States"
+      ],
+      "regions": [],
+      "topics": [
+        "International law",
+        "Sanctions",
+        "Rules-based order"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "International Criminal Court"
+      ]
+    }
   },
   {
     "title": "The Free Market—Until You Trade With the Wrong Country",
@@ -27,7 +56,17 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Economics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-free-market-until-you-trade-with-the-wrong-country-aa813912c8/"
+    "page": "articles/the-free-market-until-you-trade-with-the-wrong-country-aa813912c8/",
+    "tags": {
+      "countries": [],
+      "regions": [],
+      "topics": [
+        "Free trade",
+        "Trade restrictions"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    }
   },
   {
     "title": "The Illusion of Evidence: Manufacturing the Next Enemy",
@@ -37,7 +76,18 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Geopolitics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-illusion-of-evidence-manufacturing-the-next-enemy-48711f9230/"
+    "page": "articles/the-illusion-of-evidence-manufacturing-the-next-enemy-48711f9230/",
+    "tags": {
+      "countries": [],
+      "regions": [],
+      "topics": [
+        "Evidence",
+        "Media narratives",
+        "Foreign policy"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    }
   },
   {
     "title": "The Illusion of Chinese Overcapacity",
@@ -47,7 +97,21 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Industries",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-illusion-of-chinese-overcapacity-449f107721/"
+    "page": "articles/the-illusion-of-chinese-overcapacity-449f107721/",
+    "tags": {
+      "countries": [
+        "China"
+      ],
+      "regions": [],
+      "topics": [
+        "Industrial policy",
+        "Overcapacity"
+      ],
+      "industries": [
+        "Manufacturing"
+      ],
+      "keyPlayers": []
+    }
   },
   {
     "title": "The Hyprocrisy of the Diesel Crisis: Blaming Ukraine for the Price of a War with Iran",
@@ -57,7 +121,23 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Geopolitics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-hyprocrisy-of-the-diesel-crisis-blaming-ukraine-for-the-price-of-a-war--afeac82b9c/"
+    "page": "articles/the-hyprocrisy-of-the-diesel-crisis-blaming-ukraine-for-the-price-of-a-war--afeac82b9c/",
+    "tags": {
+      "countries": [
+        "Ukraine",
+        "Iran"
+      ],
+      "regions": [],
+      "topics": [
+        "War",
+        "Fuel prices"
+      ],
+      "industries": [
+        "Energy",
+        "Oil and gas"
+      ],
+      "keyPlayers": []
+    }
   },
   {
     "title": "Every Accusation Is an Admission Series - Part Six: The Illusion of Currency Manipulation",
@@ -67,7 +147,22 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Economics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/every-accusation-is-an-admission-series-part-six-the-illusion-of-currency-m-f4b163ad01/"
+    "page": "articles/every-accusation-is-an-admission-series-part-six-the-illusion-of-currency-m-f4b163ad01/",
+    "tags": {
+      "countries": [],
+      "regions": [],
+      "topics": [
+        "Exchange rates",
+        "Currency manipulation",
+        "Monetary policy"
+      ],
+      "industries": [
+        "Financial services"
+      ],
+      "keyPlayers": []
+    },
+    "series": "Every Accusation Is an Admission",
+    "seriesPart": 6
   },
   {
     "title": "The Free Market—Until Africa Starts Competing",
@@ -77,7 +172,20 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Economics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-free-market-until-africa-starts-competing-2b162b32ca/"
+    "page": "articles/the-free-market-until-africa-starts-competing-2b162b32ca/",
+    "tags": {
+      "countries": [],
+      "regions": [
+        "Africa"
+      ],
+      "topics": [
+        "Free trade",
+        "Competition",
+        "Development"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    }
   },
   {
     "title": "EVERY ACCUSATION IS AN ADMISSION SERIES Part Five: The “Law and Order” Accusation",
@@ -87,7 +195,23 @@
     "description": "The Illusion That Trump Represents the Rule of Law",
     "category": "Law & Policy",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/every-accusation-is-an-admission-series-part-five-the-law-and-order-accusat-b03009aeae/"
+    "page": "articles/every-accusation-is-an-admission-series-part-five-the-law-and-order-accusat-b03009aeae/",
+    "tags": {
+      "countries": [
+        "United States"
+      ],
+      "regions": [],
+      "topics": [
+        "Rule of law",
+        "Governance"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "Donald Trump"
+      ]
+    },
+    "series": "Every Accusation Is an Admission",
+    "seriesPart": 5
   },
   {
     "title": "EVERY ACCUSATION IS AN ADMISSION SERIES Part Four: The Election-Interference Accusation",
@@ -97,7 +221,23 @@
     "description": "The Illusion That Trump Is Protecting Election Integrity",
     "category": "Geopolitics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/every-accusation-is-an-admission-series-part-four-the-election-interference-5d5c73a1d6/"
+    "page": "articles/every-accusation-is-an-admission-series-part-four-the-election-interference-5d5c73a1d6/",
+    "tags": {
+      "countries": [
+        "United States"
+      ],
+      "regions": [],
+      "topics": [
+        "Election integrity",
+        "Election interference"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "Donald Trump"
+      ]
+    },
+    "series": "Every Accusation Is an Admission",
+    "seriesPart": 4
   },
   {
     "title": "EVERY ACCUSATION IS AN ADMISSION SERIES Part Three: The Censorhip Accusation",
@@ -107,7 +247,25 @@
     "description": "The Illusion That Trump Restored Free Speech",
     "category": "Law & Policy",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/every-accusation-is-an-admission-series-part-three-the-censorhip-accusation-f0fbd16e47/"
+    "page": "articles/every-accusation-is-an-admission-series-part-three-the-censorhip-accusation-f0fbd16e47/",
+    "tags": {
+      "countries": [
+        "United States"
+      ],
+      "regions": [],
+      "topics": [
+        "Free speech",
+        "Censorship"
+      ],
+      "industries": [
+        "Media"
+      ],
+      "keyPlayers": [
+        "Donald Trump"
+      ]
+    },
+    "series": "Every Accusation Is an Admission",
+    "seriesPart": 3
   },
   {
     "title": "EVERY ACCUSATION IS AN ADMISSION SERIES PartTwo: The Corruption Accusation",
@@ -117,7 +275,23 @@
     "description": "The Illusion That Trump Is Fighting a Corrupt Political Elite",
     "category": "Law & Policy",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/every-accusation-is-an-admission-series-parttwo-the-corruption-accusation-9adad807b1/"
+    "page": "articles/every-accusation-is-an-admission-series-parttwo-the-corruption-accusation-9adad807b1/",
+    "tags": {
+      "countries": [
+        "United States"
+      ],
+      "regions": [],
+      "topics": [
+        "Corruption",
+        "Political accountability"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "Donald Trump"
+      ]
+    },
+    "series": "Every Accusation Is an Admission",
+    "seriesPart": 2
   },
   {
     "title": "EVERY ACCUSATION IS AN ADMISSION SERIES Part One: The Weaponization Accusation",
@@ -127,7 +301,23 @@
     "description": "The Illusion That Trump Ended the Weaponization of Government",
     "category": "Law & Policy",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/every-accusation-is-an-admission-series-part-one-the-weaponization-accusati-e8a862f916/"
+    "page": "articles/every-accusation-is-an-admission-series-part-one-the-weaponization-accusati-e8a862f916/",
+    "tags": {
+      "countries": [
+        "United States"
+      ],
+      "regions": [],
+      "topics": [
+        "Government accountability",
+        "Weaponization of government"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "Donald Trump"
+      ]
+    },
+    "series": "Every Accusation Is an Admission",
+    "seriesPart": 1
   },
   {
     "title": "The AI Money Loop: How Circular Investment Is Inflating the Next Technology Bubble",
@@ -137,7 +327,21 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Capital Flows",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-ai-money-loop-how-circular-investment-is-inflating-the-next-technology--890c75c260/"
+    "page": "articles/the-ai-money-loop-how-circular-investment-is-inflating-the-next-technology--890c75c260/",
+    "tags": {
+      "countries": [],
+      "regions": [],
+      "topics": [
+        "Circular investment",
+        "Asset bubbles",
+        "Capital allocation"
+      ],
+      "industries": [
+        "Artificial intelligence",
+        "Technology"
+      ],
+      "keyPlayers": []
+    }
   },
   {
     "title": "US Government under Republican Control is at the Pinnacle of Corruption",
@@ -147,7 +351,21 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Law & Policy",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/us-government-under-republican-control-is-at-the-pinnacle-of-corruption-0c0bcf1769/"
+    "page": "articles/us-government-under-republican-control-is-at-the-pinnacle-of-corruption-0c0bcf1769/",
+    "tags": {
+      "countries": [
+        "United States"
+      ],
+      "regions": [],
+      "topics": [
+        "Corruption",
+        "Governance"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "Republican Party"
+      ]
+    }
   },
   {
     "title": "Another Illusion of Free Markets: Why the United States Is Targeting Brazil’s PIX Payment System",
@@ -157,7 +375,25 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Economics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/another-illusion-of-free-markets-why-the-united-states-is-targeting-brazil--38455b4ef6/"
+    "page": "articles/another-illusion-of-free-markets-why-the-united-states-is-targeting-brazil--38455b4ef6/",
+    "tags": {
+      "countries": [
+        "United States",
+        "Brazil"
+      ],
+      "regions": [],
+      "topics": [
+        "Payment systems",
+        "Competition"
+      ],
+      "industries": [
+        "Financial services",
+        "Payments"
+      ],
+      "keyPlayers": [
+        "PIX"
+      ]
+    }
   },
   {
     "title": "The Illusion That a Rising Stock Market Means a Healthy Economy",
@@ -167,7 +403,19 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Economics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-illusion-that-a-rising-stock-market-means-a-healthy-economy-3a5e9d973d/"
+    "page": "articles/the-illusion-that-a-rising-stock-market-means-a-healthy-economy-3a5e9d973d/",
+    "tags": {
+      "countries": [],
+      "regions": [],
+      "topics": [
+        "Stock markets",
+        "Economic growth"
+      ],
+      "industries": [
+        "Financial services"
+      ],
+      "keyPlayers": []
+    }
   },
   {
     "title": "The Subsidy Illusion: Why the OECD’s China Report Tells Only Half the Story",
@@ -177,7 +425,23 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Economics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-subsidy-illusion-why-the-oecd-s-china-report-tells-only-half-the-story-d566b01203/"
+    "page": "articles/the-subsidy-illusion-why-the-oecd-s-china-report-tells-only-half-the-story-d566b01203/",
+    "tags": {
+      "countries": [
+        "China"
+      ],
+      "regions": [],
+      "topics": [
+        "Subsidies",
+        "Industrial policy"
+      ],
+      "industries": [
+        "Manufacturing"
+      ],
+      "keyPlayers": [
+        "OECD"
+      ]
+    }
   },
   {
     "title": "Elections Do Not Equal Democracy",
@@ -187,7 +451,18 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Geopolitics",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/elections-do-not-equal-democracy-dd41e6d813/"
+    "page": "articles/elections-do-not-equal-democracy-dd41e6d813/",
+    "tags": {
+      "countries": [],
+      "regions": [],
+      "topics": [
+        "Democracy",
+        "Elections",
+        "Governance"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    }
   },
   {
     "title": "The Illusion of the Free Market: Why Americans Are Blocked from Buying Chinese Cars",
@@ -197,6 +472,21 @@
     "description": "By Eric Sarabia, Esq.",
     "category": "Industries",
     "image": "https://substackcdn.com/image/fetch/$s_!Q8WA!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3136fb8a-f4d6-44b1-9a2f-e28049178f6b_262x262.png",
-    "page": "articles/the-illusion-of-the-free-market-why-americans-are-blocked-from-buying-chine-8e40ed083a/"
+    "page": "articles/the-illusion-of-the-free-market-why-americans-are-blocked-from-buying-chine-8e40ed083a/",
+    "tags": {
+      "countries": [
+        "United States",
+        "China"
+      ],
+      "regions": [],
+      "topics": [
+        "Trade barriers",
+        "Market access"
+      ],
+      "industries": [
+        "Automotive"
+      ],
+      "keyPlayers": []
+    }
   }
 ]
