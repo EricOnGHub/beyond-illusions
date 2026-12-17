@@ -7,6 +7,9 @@ Only public RSS metadata/excerpts are stored; paywalled full text is never copie
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+from email.utils import parsedate_to_datetime
+from urllib.error import HTTPError
 import html
 from html.parser import HTMLParser
 import json
@@ -72,6 +75,19 @@ def pick_image(item: ET.Element) -> str:
     return ""
 
 
+def classify(title, excerpt):
+    groups = {
+        "Economics": "inflation interest rates gdp recession productivity monetary fiscal unemployment tariffs trade",
+        "Geopolitics": "geopolitics sanctions diplomacy military security conflict sovereignty nato",
+        "Capital Flows": "capital flows investment private equity venture capital sovereign wealth acquisition funding",
+        "Industries": "industry manufacturing semiconductor technology energy logistics artificial intelligence",
+        "Law & Policy": "law legal regulation legislation court statute treaty compliance policy",
+    }
+    text = (title + " " + excerpt).lower()
+    scores = {k: sum(len(re.findall(r"\b" + re.escape(w) + r"\b", text)) for w in words.split()) for k, words in groups.items()}
+    return max(scores, key=scores.get) if max(scores.values()) else "Analysis"
+
+
 def main() -> int:
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     publication = (config.get("substackUrl") or "").strip().rstrip("/")
@@ -83,8 +99,13 @@ def main() -> int:
         print("Using a custom publication domain:", parsed.hostname)
     feed_url = publication + "/feed"
     req = Request(feed_url, headers={"User-Agent": "BeyondIllusionsPublication/1.0", "Accept": "application/rss+xml, application/xml"})
-    with urlopen(req, timeout=25) as resp:
-        xml = resp.read(8_000_000)
+    try:
+        with urlopen(req, timeout=25) as resp:
+            xml = resp.read(8_000_000)
+    except HTTPError as exc:
+        if exc.code == 403:
+            raise RuntimeError("Substack denied RSS access (403). Confirm publication URL or use an authorized public export; existing archive preserved.") from exc
+        raise
     root = ET.fromstring(xml)
     channel = root.find("channel")
     if channel is None:
@@ -98,7 +119,7 @@ def main() -> int:
         excerpt = clean(item.findtext("description") or "", 350)
         categories = [clean(c.text or "", 100) for c in item.findall("category")]
         normalized = {"world": "World", "economics": "Economics", "markets": "Markets", "industries": "Industries", "capital flows": "Capital Flows", "geopolitics": "Geopolitics", "law & policy": "Law & Policy"}
-        category = next((normalized[c.lower()] for c in categories if c.lower() in normalized), "Analysis")
+        category = next((normalized[c.lower()] for c in categories if c.lower() in normalized), classify(title, excerpt))
         entries.append({
             "title": title,
             "link": url,
@@ -108,6 +129,17 @@ def main() -> int:
             "category": category,
             "image": pick_image(item)
         })
+    # Preserve historical metadata beyond the rolling RSS window.
+    previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else []
+    merged = {p["link"]: p for p in previous if p.get("link")}
+    for p in entries:
+        merged[p["link"]] = p
+    def date_key(p):
+        try:
+            return parsedate_to_datetime(p["date"]).timestamp()
+        except (ValueError, TypeError, KeyError):
+            return 0
+    entries = sorted(merged.values(), key=date_key, reverse=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(entries, ensure_ascii=False, indent=2) + "\n"
     if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
