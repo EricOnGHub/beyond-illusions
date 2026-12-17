@@ -2,11 +2,12 @@ name: Sync Substack articles
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 13 * * *"
+    - cron: "17 * * * *"
   push:
     paths:
       - "config/site.json"
       - "scripts/sync_substack.py"
+      - "scripts/build_articles.py"
       - ".github/workflows/sync-substack.yml"
 permissions:
   contents: write
@@ -25,9 +26,13 @@ jobs:
           python-version: "3.12"
       - name: Read public RSS and update JSON
         run: python scripts/sync_substack.py
+      - name: Generate article pages
+        run: python scripts/build_articles.py
       - name: Commit changed feed
         run: |
-          if git diff --quiet -- data/substack.json; then
+          git add data/substack.json sitemap.xml
+          if [ -d articles ]; then git add articles; fi
+          if git diff --cached --quiet; then
             echo "No feed changes."
           else
             git config user.name "github-actions[bot]"
