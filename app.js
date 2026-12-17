@@ -1,5 +1,5 @@
 "use strict";
-const CATEGORIES=["Home","World","Economics","Markets","Industries","Capital Flows","Geopolitics","Law & Policy","Analysis","Podcast","About"];
+const CATEGORIES=["Home","World","Economics","Markets","Industries","Capital Flows","Geopolitics","Law & Policy","Analysis","Series","Podcast","About"];
 const TOPIC_IMAGES={
   "World":"https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=900&q=80",
   "Economics":"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
@@ -99,6 +99,7 @@ function render(){
  $("#all-articles").textContent=home?"View all analysis →":"Reset filters →";
 }
 function navigate(category){
+ if(category==="Series"){location.href="series/every-accusation-is-an-admission/";return}
  if(category==="Podcast"){document.body.classList.remove("article-open");$("#article-view").hidden=true;document.querySelector("#podcast").scrollIntoView({behavior:"smooth"});return}
  if(category==="About"){document.body.classList.remove("article-open");$("#article-view").hidden=true;document.querySelector("#about").scrollIntoView({behavior:"smooth"});return}
  state.category=category;state.search="";$("#search-input").value="";
