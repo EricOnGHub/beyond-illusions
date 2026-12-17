@@ -52,6 +52,7 @@ function fromFeed(raw){
  image:safeImage(x.image||x.enclosure||TOPIC_IMAGES["Capital Flows"]),
  date:x.pubDate||x.date||"",
  link:safeHref(x.link),
+ page:typeof x.page==="string"&&/^articles\/[a-z0-9-]+\/$/.test(x.page)?x.page:"",
  preview:false
  }));
 }
@@ -87,9 +88,11 @@ function render(){
  $("#featured-section").hidden=!home;
  $("#capital-feature").hidden=!home;
  $("#articles-title").textContent=state.search?"Search Results":state.category==="Home"?"Top Stories":state.category==="Analysis"?"All Analysis":state.category;
- const shown=(home?matches.filter(a=>a.slug!=="tariffs-trade-global-power"):matches);
+ const shown=(home?matches.filter(a=>a.slug!==$("#hero-story").querySelector("[data-story]").dataset.story):matches);
  $("#story-grid").innerHTML=shown.map(x=>storyButton(x)).join("");
  $("#empty-state").hidden=shown.length>0;
+ const breaking=$("#breaking-analysis");
+ if(breaking){const recent=state.stories.filter(x=>!x.preview&&Date.now()-Date.parse(x.date)<48*3600000&&Date.parse(x.date)<=Date.now());breaking.hidden=!recent.length;breaking.querySelector("div").innerHTML=recent.slice(0,3).map(x=>'<button class="text-link" data-slug="'+esc(x.slug)+'">'+esc(x.title)+' →</button>').join(" ");}
  $("#latest-list").innerHTML=(state.liveCount?state.stories.filter(x=>!x.preview):state.stories.slice(3)).slice(0,4).map(x=>storyButton(x,true)).join("");
  $("#all-articles").textContent=home?"View all analysis →":"Reset filters →";
 }
@@ -102,6 +105,7 @@ function navigate(category){
 }
 function showStory(slug,push=true){
  const a=state.stories.find(s=>s.slug===slug);if(!a)return;
+ if(a.page){location.href=a.page;return}
  const date=a.date?new Date(a.date).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}):"";
  const framework=["The Issue / Question","Applicable Rules, Law or Economic Principles","Historical Context and Key Players","Analysis, Evidence and Competing Claims","Conclusion and Implications"];
  const content=a.preview?
@@ -139,7 +143,7 @@ async function loadConfiguration(){
 async function loadFeed(){
  try{const r=await fetch("data/substack.json",{cache:"no-store"});if(!r.ok)return;
   const imported=fromFeed(await r.json());
-  if(imported.length){state.stories=[...imported,...PREVIEWS];state.liveCount=imported.length;updateHero(imported[0]);render()}
+  if(imported.length){state.stories=imported;state.liveCount=imported.length;updateHero(imported[0]);render()}
  }catch(e){console.info("No imported Substack articles yet")}
 }
 initializeEvents();render();Promise.all([loadConfiguration(),loadFeed()]).then(currentRoute);
