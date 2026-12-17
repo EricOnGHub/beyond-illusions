@@ -13,3 +13,5 @@
   .story-card .image-wrap{height:auto;aspect-ratio:16/9}.article-layout h1{font-size:clamp(28px,8vw,40px)}.article-layout p,.article-layout li{font-size:17px;line-height:1.75}.footer-brand{font-size:19px}.footer-links{gap:16px}.method-panel{padding:22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+#tag-explorer{align-items:center;min-width:0}#tag-explorer label{font-size:13px;font-weight:600}#tag-select{max-width:100%;min-width:0;min-height:44px;padding:8px 12px;font-size:16px;border:1px solid #b9b5aa;background:#fff;color:#10283b;border-radius:4px}@media(max-width:540px){#tag-explorer{display:grid;grid-template-columns:minmax(0,1fr)}#tag-select{width:100%}}
