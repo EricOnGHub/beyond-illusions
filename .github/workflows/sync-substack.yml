@@ -1,43 +1,10 @@
-name: Sync Substack articles
+name: Substack RSS importer (retired)
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 * * * *"
-  push:
-    paths:
-      - "config/site.json"
-      - "scripts/sync_substack.py"
-      - "scripts/build_articles.py"
-      - ".github/workflows/sync-substack.yml"
 permissions:
-  contents: write
-concurrency:
-  group: substack-sync
-  cancel-in-progress: false
+  contents: read
 jobs:
-  import-feed:
+  retired:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Read public RSS and update JSON
-        run: python scripts/sync_substack.py
-      - name: Generate article pages
-        run: python scripts/build_articles.py
-      - name: Commit changed feed
-        run: |
-          git add data/substack.json sitemap.xml
-          if [ -d articles ]; then git add articles; fi
-          if git diff --cached --quiet; then
-            echo "No feed changes."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/substack.json
-            git commit -m "Update published Substack article index"
-            git push
-          fi
+      - run: echo 'RSS importer retired. The curated article archive is authoritative.'
