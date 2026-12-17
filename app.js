@@ -53,6 +53,7 @@ function fromFeed(raw){
  date:x.pubDate||x.date||"",
  link:safeHref(x.link),
  page:typeof x.page==="string"&&/^articles\/[a-z0-9-]+\/$/.test(x.page)?x.page:"",
+ tags:x.tags||{},series:x.series||"",seriesPart:x.seriesPart||0,
  preview:false
  }));
 }
@@ -63,7 +64,7 @@ function storyButton(a,small=false){
 }
 function filtered(){
  const q=state.search.toLowerCase();
- return state.stories.filter(x=>(state.category==="Home"||state.category==="Analysis"||x.category===state.category)&&[x.title,x.description,x.category].join(" ").toLowerCase().includes(q));
+ return state.stories.filter(x=>(state.category==="Home"||state.category==="Analysis"||x.category===state.category)&&[x.title,x.description,x.category,x.series,...Object.values(x.tags||{}).flat()].join(" ").toLowerCase().includes(q));
 }
 function updateHero(story){
  if(!story)return;
@@ -84,6 +85,7 @@ function renderFilters(){
 }
 function render(){
  renderNav();renderFilters();
+ const filter=$("#filter-row"); let panel=$("#tag-explorer"); if(!panel){panel=document.createElement("div");panel.id="tag-explorer";panel.className="filter-row";filter.after(panel)} const tags=[...new Set(state.stories.flatMap(x=>[x.series,...Object.values(x.tags||{}).flat()]).filter(Boolean))].sort(); panel.innerHTML='<label for="tag-select">Explore by tag </label><select id="tag-select"><option value="">All tags</option>'+tags.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("")+'</select>'; panel.querySelector("select").value=state.search; panel.querySelector("select").onchange=e=>{state.category="Home";state.search=e.target.value;$("#search-input").value=state.search;render()};
  const matches=filtered(),home=state.category==="Home"&&!state.search;
  $("#featured-section").hidden=!home;
  $("#capital-feature").hidden=!home;
