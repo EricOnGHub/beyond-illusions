@@ -1,6 +1,6 @@
 # Beyond Illusions
 
-Independent digital newspaper by Eric Sarabia, Esq., hosted on [GitHub Pages](https://ericonghub.github.io/beyond-illusions/).
+Independent digital newspaper by Eric Sarabia, Esq., hosted on [gobeyondillusions.com](https://gobeyondillusions.com/) on GitHub Pages.
 
 ## Publish directly from chat (preferred)
 
@@ -55,3 +55,7 @@ To import **new** previously published Substack articles, add only specifically 
 The Listen button plays a hosted English MP3 using standard browser audio controls. A free, offline, computer-generated Flite voice is used; it needs no account, key or subscription. FFmpeg with the flite filter and ffprobe are required only when producing or updating audio files. A device-voice option is available as a fallback.
 
 The site has browser-local reading controls, saved articles, followed topics, recently viewed and dark mode. The source-linked search retrieves published text, not AI-generated answers. The market dashboard is maintained separately from editorial publication.
+
+## Canonical domain and SEO
+
+`config/site.json` defines the canonical HTTPS site URL. The GitHub Pages `CNAME` retains the root domain; preserve all article paths and original Substack source links. The publisher and renderer use the same canonical setting, including structured data, share metadata, sitemap and robots.txt. The publication-wide social share card is branding only, not an article illustration. Verify Search Console ownership using the account-specific Google instructions; never invent a verification token.

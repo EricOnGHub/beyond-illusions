@@ -14,7 +14,7 @@ from lxml import html as lh
 from global_south import REGIONS, REGION_SLUGS, classify
 from editorial_series import series_catalog
 ROOT=Path(__file__).resolve().parent.parent
-SITE='https://ericonghub.github.io/beyond-illusions/'
+from site_metadata import SITE, seo_head, update_static_head
 E=lambda v:html.escape(str(v or ''),quote=True)
 data=[classify(a) for a in json.loads((ROOT/'data/substack.json').read_text())]
 if len(sys.argv)>2:raise SystemExit('Usage: build_newspaper.py [private-export.zip]')
@@ -151,11 +151,7 @@ def article_series_footer(a,base):
  if following:items.append('<a data-series-direction="next" href="'+E(base+following['page'])+'"><span class="kicker">Next · Part '+str(following['seriesPart'])+'</span><strong>'+E(following['description'])+'</strong></a>')
  return '<nav class="series-traversal" aria-label="Continue the series"><div class="heading"><h2>Continue the series</h2>'+link(base,group['path'],'All installments','more')+'</div><div class="series-traversal-grid">'+''.join(items)+'</div></nav>'
 def shell(title,desc,path,base,content,article=None):
- canonical=SITE+path
- ld={'@context':'https://schema.org','@type':'NewsMediaOrganization','name':'Beyond Illusions','url':SITE}
- if article:ld={'@context':'https://schema.org','@type':'Article','headline':article['title'],'description':article['description'],'datePublished':iso(article),'author':{'@type':'Person','name':'Eric Sarabia'},'publisher':{'@type':'Organization','name':'Beyond Illusions','url':SITE},'mainEntityOfPage':canonical,'articleSection':article['category'],'keywords':taglist(article),'wordCount':len(article['searchText'].split()),'isAccessibleForFree':True}
-
- head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}"><title>{E(title)} | Beyond Illusions</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{E(canonical)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{E(canonical)}"><meta property="og:type" content="{'article' if article else 'website'}"><link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=4"><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')}</script><script defer src="{base}premium.js?v=2"></script></head>'''
+ head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}">{seo_head(title,desc,path,article)}<link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=4"><script defer src="{base}premium.js?v=2"></script></head>'''
  header=f'''<body><a class="skip" href="#main">Skip to content</a><div class="utility"><div class="wrap"><span class="edition-label">INDEPENDENT ECONOMIC & GLOBAL AFFAIRS ANALYSIS</span><div>{link(base,'reading/','My reading list')} &nbsp;·&nbsp; <a href="https://beyondillusions.substack.com/subscribe">Newsletter</a></div></div></div><header class="mast"><div class="wrap mast-inner"><span class="edition-label">FACTS · CONTEXT · ANALYSIS</span><a class="mast-brand" href="{base or './'}"><img src="{base}assets/globe.svg" alt=""><span class="wordmark">Beyond Illusions</span></a><div class="mast-tools"><button class="icon" id="search-toggle" aria-expanded="false" aria-controls="site-search">Search</button><a class="btn gold" href="https://beyondillusions.substack.com/subscribe">Subscribe</a></div></div><p class="tagline">Decoding the World—One Event at a Time</p></header>{section_nav(base,path)}<div class="searchbar" id="site-search" hidden><form class="wrap" action="{base}archive/"><label for="global-q">Search articles</label><input id="global-q" name="q" type="search" placeholder="Countries, industries, people, topics…"><button class="btn dark">Search</button></form></div>'''
  footer=f'''<footer class="foot"><div class="wrap"><div><strong>Beyond Illusions</strong><p>Independent analysis by Eric Sarabia, Esq.</p></div><div>{link(base,'about/','About & editorial standards')}{link(base,'research/','Research library')}{link(base,'sitemap.xml','Sitemap')}<a href="https://beyondillusions.substack.com/">Substack</a><p><button class="icon" id="theme">Dark mode</button></p></div></div></footer></body></html>'''
  return head+header+f'<main id="main" class="wrap">{content}</main>'+footer
@@ -261,9 +257,11 @@ for name in STATIC_PAGES:
  updated,n=re.subn(r'<nav class="nav" aria-label="Sections">.*?</nav>',lambda _:section_nav(base,name.removesuffix('index.html')),original,count=1,flags=re.S)
  if n!=1:raise ValueError('Missing shared nav on '+name)
  updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=4', updated)
+ updated=update_static_head(updated,name.removesuffix('index.html'))
  if updated!=original:p.write_text(updated,encoding='utf-8')
 paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/']+[g['path'] for g in series_groups]+gs_pages+allpages+[a['page'] for a in data]
-output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(SITE+p)+'</loc></url>' for p in paths)+'</urlset>')
+date_by_path={a['page']:parsedate_to_datetime(a['date']).date().isoformat() for a in data}
+output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(SITE+p)+'</loc>'+('<lastmod>'+date_by_path[p]+'</lastmod>' if p in date_by_path else '')+'</url>' for p in paths)+'</urlset>')
 output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+SITE+'sitemap.xml\n')
 output('manifest.webmanifest',json.dumps({'name':'Beyond Illusions','short_name':'Beyond Illusions','start_url':'./','scope':'./','display':'standalone','background_color':'#081a2a','theme_color':'#081a2a','icons':[{'src':'assets/globe.svg','sizes':'any','type':'image/svg+xml','purpose':'any'}]}))
 print(f'Built {len(data)} full articles, {len(allpages)} topic pages, {len(paths)} sitemap URLs.')

@@ -3,7 +3,7 @@ import json, re, html, hashlib
 from pathlib import Path
 from xml.etree.ElementTree import Element, SubElement, tostring
 ROOT=Path(__file__).resolve().parents[1]
-BASE="https://ericonghub.github.io/beyond-illusions/"
+from site_metadata import SITE as BASE
 DATA=ROOT/"data/substack.json"
 posts=json.loads(DATA.read_text())
 esc=lambda x:html.escape(str(x or ""),quote=True)

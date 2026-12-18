@@ -21,7 +21,7 @@ from global_south import classify
 from editorial_series import series_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://ericonghub.github.io/beyond-illusions/"
+from site_metadata import SITE as BASE
 MANIFEST = ROOT / "data/substack.json"
 TAG_GROUPS = ("countries", "regions", "topics", "industries", "keyPlayers")
 CATEGORIES = ("Geopolitics", "Economics", "Capital Flows", "Industries", "Law & Policy")

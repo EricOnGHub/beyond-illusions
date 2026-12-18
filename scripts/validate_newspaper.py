@@ -2,6 +2,7 @@ from pathlib import Path
 from lxml import html
 from urllib.parse import urlsplit, unquote, urljoin
 import json, hashlib, copy
+from site_metadata import SITE, SOCIAL
 from global_south import REGIONS, REGION_SLUGS, classify
 from editorial_series import series_catalog
 from lxml import etree
@@ -22,7 +23,7 @@ for a in posts:
  if a.get('source')=='website':
   source=(root/a['sourceFile']).resolve()
   assert source.is_relative_to((root/'content').resolve()) and source.is_file(), ('Missing native source',a['title'])
-  assert a['link']=='https://ericonghub.github.io/beyond-illusions/'+a['page'], 'Website article URL mismatch'
+  assert a['link']==SITE+a['page'], 'Website article URL mismatch'
 
 # Every article must have a valid portable narration matching its rendered text.
 audio=json.loads((root/'audio/manifest.json').read_text())
@@ -37,7 +38,7 @@ for a in posts:
  doc=html.parse(str(root/a['page']/'index.html'))
  assert doc.xpath('//audio[@id="narration"]/@src')==[f'../../audio/{slug}.mp3'], ('Missing player',slug)
 # Validate the primary Global South section, regional memberships, and discoverability.
-SITE='https://ericonghub.github.io/beyond-illusions/'
+# SITE is loaded from the canonical settings.
 for a,record in zip(posts,records):
  normalized=classify(copy.deepcopy(a))
  assert normalized==a, ('Invalid Global South metadata',a['title'])
@@ -56,6 +57,12 @@ for path,region in zip(regional_paths,(None,*REGIONS)):
  assert len(d.xpath('//nav[@aria-label="Global South regions"]/a'))==4, ('Missing region navigation',path)
 sitemap=etree.parse(str(root/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()')
 assert all(SITE+p in sitemap for p in regional_paths), 'Section pages absent from sitemap'
+assert len(sitemap)==len(set(sitemap)), 'Duplicate sitemap URLs'
+assert all(u.startswith(SITE) for u in sitemap), 'Stale sitemap origin'
+assert (root/'robots.txt').read_text().count('Sitemap: '+SITE+'sitemap.xml')==1, 'Robots sitemap mismatch'
+assert (root/'CNAME').read_text().strip()==urlsplit(SITE).hostname, 'CNAME mismatch'
+assert (root/'assets/social-card.png').is_file(), 'Missing brand share image'
+
 # Every editorial series has a dedicated landing page and ordered reading controls.
 catalog=series_catalog(posts)
 assert SITE+'series/' in sitemap, 'Series directory missing from sitemap'
@@ -88,6 +95,20 @@ for a in posts:
 for p in root.rglob('index.html'):
  if '.git' in p.parts:continue
  d=html.parse(str(p))
+ rel=p.relative_to(root).as_posix().removesuffix('index.html')
+ canonical=SITE+rel
+ assert d.xpath('//link[@rel="canonical"]/@href')==[canonical], ('Canonical URL mismatch',p)
+ assert d.xpath('//meta[@property="og:url"]/@content')==[canonical], ('Social URL mismatch',p)
+ assert d.xpath('//meta[@property="og:image"]/@content')==[SOCIAL], ('Social image mismatch',p)
+ assert len(d.xpath('//title/text()'))==1 and len(d.xpath('//meta[@name="description"]/@content'))==1, ('Missing or duplicate metadata',p)
+ assert d.xpath('//meta[@name="viewport"]'), ('Missing mobile viewport',p)
+ assert canonical in sitemap, ('Page missing from sitemap',p)
+ schema=json.loads(d.xpath('//script[@type="application/ld+json"]/text()')[0])['@graph']
+ assert any(x.get('@type')=='WebPage' and x.get('url')==canonical for x in schema), ('WebPage schema mismatch',p)
+ if rel.startswith('articles/'):
+  post=next(a for a in posts if a['page']==rel)
+  article=next(x for x in schema if x.get('@type')=='Article')
+  assert article['url']==canonical and article['headline']==post['title'] and article['datePublished']==parsedate_to_datetime(post['date']).isoformat(), ('Article schema mismatch',p)
  nav=d.xpath('//nav[@class="nav"]//a')
  assert len(nav)>1 and nav[1].text_content()=='Global South' and nav[1].get('href','').endswith('global-south/'), ('Global South primary navigation missing',p)
  assert any(a.text_content()=='Series' and a.get('href','').endswith('series/') for a in nav), ('Series directory navigation missing',p)
