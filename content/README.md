@@ -13,6 +13,8 @@ To publish a new article from the Beyond Illusions chat:
   "subtitle": "Article subtitle",
   "date": "2026-12-17",
   "category": "Law & Policy",
+  "globalSouth": true,
+  "globalSouthRegions": ["Latin America", "Asia"],
   "tags": {
     "countries": ["United States"],
     "regions": [],
@@ -23,7 +25,7 @@ To publish a new article from the Beyond Illusions chat:
 }
 ```
 
-The available categories are Geopolitics, Economics, Capital Flows, Industries and Law & Policy. Use existing tags where suitable; the build automatically creates pages for new tags. The publication date is interpreted as a calendar date. An optional unique lowercase hyphenated `slug` may be supplied.
+The available topical categories are Geopolitics, Economics, Capital Flows, Industries and Law & Policy. Global South is the primary editorial section, with Latin America, Asia and Africa as regional subsections. For every new article, make a deliberate editorial assignment: set `globalSouth` to true and select the substantively relevant `globalSouthRegions`, or set it to false with an empty list for unrelated topics. An article may belong to more than one region. Broad Global South analysis may have an empty regional list with `globalSouth: true`. The primary section and regional pages update during every build. Use existing tags where suitable; the build automatically creates pages for new tags. The publication date is interpreted as a calendar date. An optional unique lowercase hyphenated `slug` may be supplied.
 
 3. From the latest `main` checkout run:
 

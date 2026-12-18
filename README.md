@@ -22,6 +22,8 @@ Review the changed files, commit approved public content to `main`, and confirm 
 | `content/` | Approved website-native article bodies and publishing guide |
 | `data/substack.json` | Authoritative manifest of all approved articles (legacy filename retained for compatibility) |
 | `articles/<slug>/index.html` | Generated full article pages and stable share URLs |
+| `global-south/` | Primary section and regional pages: Latin America, Asia, Africa |
+| `scripts/global_south.py` | Shared editorial classification and region validation |
 | `data/research.json`, `data/research/` | Generated full-text search index and records |
 | `index.html`, `archive/`, `intelligence/`, `facts/`, `series/`, `sitemap.xml` | Generated editorial navigation and discovery |
 | `dashboard/` | Independently maintained market intelligence dashboard |
@@ -31,6 +33,12 @@ Review the changed files, commit approved public content to `main`, and confirm 
 | `scripts/build_newspaper.py` | Regenerate editorial pages from approved manifest and preserved content |
 | `scripts/validate_newspaper.py` | Check articles, narration source hashes, search and internal links |
 | `.github/workflows/validate.yml` | Automatic validation on pushes and pull requests |
+
+## Primary editorial section: Global South
+
+Global South is the leading navigation section after Home. Its regional subsections are Latin America, Asia (including West Asia), and Africa. The homepage shows this section directly after the latest edition. The original categories (Geopolitics, Economics, etc.) remain available.
+
+For new submissions, specify `"globalSouth": true` and `"globalSouthRegions": ["Latin America", "Asia", "Africa"]` using only the regions substantially covered. Specify `false` and an empty list for unrelated articles. A truly cross-regional or conceptual article can be included in the main Global South hub without a specific region. Multi-region articles appear once on the hub and once per relevant region, and retain their original URL and topical category. Classification is editorial, not a claim that every country in a continent is a member of the Global South.
 
 ## Rebuild or import
 

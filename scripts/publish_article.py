@@ -17,6 +17,7 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 from lxml import html as lh
+from global_south import classify
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://ericonghub.github.io/beyond-illusions/"
@@ -77,6 +78,11 @@ def main():
         "category": category, "link": BASE + page, "guid": BASE + page,
         "page": page, "source": "website", "sourceFile": source, "tags": tags
     }
+    if "globalSouth" in m:
+        record["globalSouth"] = m["globalSouth"]
+    if "globalSouthRegions" in m:
+        record["globalSouthRegions"] = m["globalSouthRegions"]
+    classify(record)
     (ROOT/source).parent.mkdir(parents=True, exist_ok=True)
     (ROOT/source).write_text(body.strip() + "\n", encoding="utf-8")
     MANIFEST.write_text(json.dumps([record] + entries, ensure_ascii=False, indent=2), encoding="utf-8")

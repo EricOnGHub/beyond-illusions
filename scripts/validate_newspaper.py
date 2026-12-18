@@ -1,7 +1,9 @@
 from pathlib import Path
 from lxml import html
-from urllib.parse import urlsplit, unquote
-import json, hashlib
+from urllib.parse import urlsplit, unquote, urljoin
+import json, hashlib, copy
+from global_south import REGIONS, REGION_SLUGS, classify
+from lxml import etree
 from generate_audio import narration, VERSION
 from email.utils import parsedate_to_datetime
 root=Path(__file__).resolve().parent.parent
@@ -33,6 +35,28 @@ for a in posts:
  assert record['sourceHash']==hashlib.sha256((VERSION+'\n'+narration(a)).encode()).hexdigest(), ('Narration must be regenerated',slug)
  doc=html.parse(str(root/a['page']/'index.html'))
  assert doc.xpath('//audio[@id="narration"]/@src')==[f'../../audio/{slug}.mp3'], ('Missing player',slug)
+# Validate the primary Global South section, regional memberships, and discoverability.
+SITE='https://ericonghub.github.io/beyond-illusions/'
+for a,record in zip(posts,records):
+ normalized=classify(copy.deepcopy(a))
+ assert normalized==a, ('Invalid Global South metadata',a['title'])
+ assert record.get('globalSouth')==a['globalSouth'] and record.get('globalSouthRegions')==a['globalSouthRegions'], ('Regional search metadata mismatch',a['title'])
+ if a['globalSouth']:
+  d=html.parse(str(root/a['page']/'index.html'))
+  assert d.xpath('//nav[@aria-label="Article section"]/a[@class="gs-context-parent"]/@href')==['../../global-south/'], ('Missing section link',a['title'])
+hub='global-south/'
+regional_paths=[hub]+[hub+REGION_SLUGS[r]+'/' for r in REGIONS]
+for path,region in zip(regional_paths,(None,*REGIONS)):
+ d=html.parse(str(root/path/'index.html'))
+ hrefs=d.xpath('//section[contains(concat(" ",normalize-space(@class)," ")," gs-articles ")]//article/h3/a/@href')
+ actual=[urljoin(SITE+path,h) for h in hrefs]
+ expected=[SITE+a['page'] for a in posts if a['globalSouth'] and (region is None or region in a['globalSouthRegions'])]
+ assert actual==expected, ('Regional listing mismatch',path)
+ assert len(d.xpath('//nav[@aria-label="Global South regions"]/a'))==4, ('Missing region navigation',path)
+sitemap=etree.parse(str(root/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()')
+assert all(SITE+p in sitemap for p in regional_paths), 'Section pages absent from sitemap'
+home=html.parse(str(root/'index.html'))
+assert home.xpath('//*[@id="global-south"]//a[@class="gs-region-link"]/@href')==regional_paths[1:], 'Missing homepage regions'
 for p in index: assert (root/p).is_file()
 for a in posts:
  d=html.parse(str(root/a['page']/'index.html'))
@@ -42,10 +66,12 @@ for a in posts:
 for p in root.rglob('index.html'):
  if '.git' in p.parts:continue
  d=html.parse(str(p))
+ nav=d.xpath('//nav[@class="nav"]//a')
+ assert len(nav)>1 and nav[1].text_content()=='Global South' and nav[1].get('href','').endswith('global-south/'), ('Global South primary navigation missing',p)
  for h in d.xpath('//a/@href|//link/@href|//script/@src|//img/@src|//audio/@src'):
   u=urlsplit(h)
   if u.scheme or u.netloc or not u.path:continue
   t=(p.parent/unquote(u.path)).resolve()
   if t.is_dir():t=t/'index.html'
   assert t.exists(),(p,h)
-print(f'Validated {len(posts)} complete articles, narration files, search index and internal links.')
+print(f'Validated {len(posts)} complete articles, narration files, Global South regional sections, search index and internal links.')
