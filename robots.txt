@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ericonghub.github.io/beyond-illusions/sitemap.xml

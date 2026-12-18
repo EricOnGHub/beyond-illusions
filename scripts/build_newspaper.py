@@ -1,0 +1,144 @@
+"""Regenerate the public newspaper from approved articles and a Substack export.
+Usage: python scripts/build_newspaper.py path/to/export.zip
+Only articles already in data/substack.json and explicitly published to everyone are included.
+No subscriber lists, unpublished posts or paid-only posts are copied.
+Requires lxml. Existing URLs are retained.
+"""
+import csv, io, json, math, re, sys, zipfile, html
+from pathlib import Path
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote, urlparse
+from lxml import html as lh
+ROOT=Path(__file__).resolve().parent.parent
+SITE='https://ericonghub.github.io/beyond-illusions/'
+E=lambda v:html.escape(str(v or ''),quote=True)
+data=json.loads((ROOT/'data/substack.json').read_text())
+z=zipfile.ZipFile(sys.argv[1])
+rows=list(csv.DictReader(io.StringIO(z.read('posts.csv').decode('utf-8-sig'))))
+rows={r['title'].strip():r for r in rows if r['is_published'].lower()=='true' and r['audience']=='everyone'}
+def output(path,body):
+ p=ROOT/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body,encoding='utf-8')
+def slug(s):return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
+def day(a):return parsedate_to_datetime(a['date']).strftime('%b %d, %Y')
+def iso(a):return parsedate_to_datetime(a['date']).isoformat()
+def taglist(a):return list(dict.fromkeys(v for vs in a.get('tags',{}).values() for v in vs))
+def url(base,p):return base+p
+def q(v):return quote(v,safe='')
+def link(base,p,label,cls=''):return f'<a class="{cls}" href="{E(url(base,p))}">{E(label)}</a>'
+def card(a,b=''):
+ return f'<article class="story"><span class="kicker">{E(a["category"])}</span><h3>{link(b,a["page"],a["title"])}</h3><p>{E(a["description"])}</p><div class="meta">{day(a)} · {a["readMinutes"]} min read</div></article>'
+def section(title,items,b='',more=None):
+ return f'<section class="section"><div class="heading"><h2>{E(title)}</h2>{link(b,more,"View all →","more") if more else ""}</div><div class="tiles">{"".join(card(a,b) for a in items)}</div></section>'
+def clean(raw):
+ root=lh.fragment_fromstring(raw,create_parent='div')
+ allowed={'p','h2','h3','h4','h5','h6','strong','b','i','em','u','s','del','blockquote','ul','ol','li','a','br','hr','table','thead','tbody','tr','th','td','sup','sub','code','pre','figure','figcaption','div','span'}
+ for n in list(root.iterdescendants()):
+  if not isinstance(n.tag,str): n.drop_tree();continue
+  if n.tag in {'script','style','iframe','object','embed','img','video','audio','button','form','input','svg','noscript','picture','source'}:n.drop_tree();continue
+  if n.tag not in allowed:n.drop_tag();continue
+  attrs=dict(n.attrib);n.attrib.clear()
+  if n.tag=='a':
+   h=attrs.get('href','')
+   if urlparse(h).scheme in ('https','http'):n.set('href',h);n.set('rel','noopener noreferrer')
+  if n.tag in ('th','td'):
+   for k in ('rowspan','colspan'):
+    if attrs.get(k,'').isdigit():n.set(k,attrs[k])
+ headings=[]
+ for i,n in enumerate(root.xpath('.//h2|.//h3|.//h4')):
+  val=n.text_content().strip()
+  if val: n.set('id',f'section-{i+1}');headings.append((f'section-{i+1}',val))
+ paragraphs=[' '.join(n.text_content().split()) for n in root.xpath('.//p') if len(n.text_content().split())>16]
+ text=' '.join(root.text_content().split())
+ return (root.text or '')+''.join(lh.tostring(n,encoding='unicode',method='html') for n in root),headings,paragraphs,text
+for a in data:
+ row=rows.get(a['title'].strip())
+ if not row:raise ValueError('No public match: '+a['title'])
+ body,heads,paras,txt=clean(z.read('posts/'+row['post_id']+'.html').decode('utf-8'))
+ if len(txt.split())<100:raise ValueError('Short article: '+a['title'])
+ a['body'],a['headings'],a['passages'],a['searchText']=body,heads,paras,txt
+ a['readMinutes']=max(1,math.ceil(len(txt.split())/220))
+ if a['description'].strip().lower().startswith('by eric') or not a['description'].strip():
+  a['description']=row.get('subtitle','').strip() or (paras[0][:240].rsplit(' ',1)[0]+'…' if paras else a['title'])
+data.sort(key=lambda a:parsedate_to_datetime(a['date']),reverse=True)
+def shell(title,desc,path,base,content,article=None):
+ canonical=SITE+path
+ ld={'@context':'https://schema.org','@type':'NewsMediaOrganization','name':'Beyond Illusions','url':SITE}
+ if article:ld={'@context':'https://schema.org','@type':'Article','headline':article['title'],'description':article['description'],'datePublished':iso(article),'author':{'@type':'Person','name':'Eric Sarabia'},'publisher':{'@type':'Organization','name':'Beyond Illusions','url':SITE},'mainEntityOfPage':canonical,'articleSection':article['category'],'keywords':taglist(article),'wordCount':len(article['searchText'].split()),'isAccessibleForFree':True}
+ nav=[('','Home'),('archive/?category=Geopolitics','Geopolitics'),('archive/?category=Economics','Economics'),('archive/?category=Capital%20Flows','Capital Flows'),('archive/?category=Industries','Industries'),('archive/?category=Law%20%26%20Policy','Law & Policy'),('intelligence/','Intelligence'),('dashboard/','Data'),('series/every-accusation-is-an-admission/','Series'),('research/','Research'),('podcast/','Podcast')]
+ head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}"><title>{E(title)} | Beyond Illusions</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{E(canonical)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{E(canonical)}"><meta property="og:type" content="{'article' if article else 'website'}"><link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=1"><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')}</script><script defer src="{base}premium.js?v=1"></script></head>'''
+ header=f'''<body><a class="skip" href="#main">Skip to content</a><div class="utility"><div class="wrap"><span class="edition-label">INDEPENDENT ECONOMIC & GLOBAL AFFAIRS ANALYSIS</span><div>{link(base,'reading/','My reading list')} &nbsp;·&nbsp; <a href="https://beyondillusions.substack.com/subscribe">Newsletter</a></div></div></div><header class="mast"><div class="wrap mast-inner"><span class="edition-label">FACTS · CONTEXT · ANALYSIS</span><a class="mast-brand" href="{base or './'}"><img src="{base}assets/globe.svg" alt=""><span class="wordmark">Beyond Illusions</span></a><div class="mast-tools"><button class="icon" id="search-toggle" aria-expanded="false" aria-controls="site-search">Search</button><a class="btn gold" href="https://beyondillusions.substack.com/subscribe">Subscribe</a></div></div><p class="tagline">Decoding the World—One Event at a Time</p></header><nav class="nav" aria-label="Sections"><div class="wrap">{"".join(link(base,p,t) for p,t in nav)}</div></nav><div class="searchbar" id="site-search" hidden><form class="wrap" action="{base}archive/"><label for="global-q">Search articles</label><input id="global-q" name="q" type="search" placeholder="Countries, industries, people, topics…"><button class="btn dark">Search</button></form></div>'''
+ footer=f'''<footer class="foot"><div class="wrap"><div><strong>Beyond Illusions</strong><p>Independent analysis by Eric Sarabia, Esq.</p></div><div>{link(base,'about/','About & editorial standards')}{link(base,'research/','Research library')}{link(base,'sitemap.xml','Sitemap')}<a href="https://beyondillusions.substack.com/">Substack</a><p><button class="icon" id="theme">Dark mode</button></p></div></div></footer></body></html>'''
+ return head+header+f'<main id="main" class="wrap">{content}</main>'+footer
+def page(path,title,desc,body,base='../'):
+ output(path+'index.html',shell(title,desc,path,base,body))
+def heading(title,desc=''):return f'<section class="section"><span class="kicker">Beyond Illusions</span><h1 class="section-title" style="font-size:clamp(34px,5vw,52px)">{E(title)}</h1><p class="dek">{E(desc)}</p></section>'
+# Article reading pages
+for a in data:
+ b='../../';toc='<nav class="toc" aria-label="Article contents"><details open><summary><strong>In this article</strong></summary><ul>'+''.join(f'<li><a href="#{id}">{E(t)}</a></li>' for id,t in a['headings'])+'</ul></details></nav>' if a['headings'] else ''
+ tags=''.join(link(b,'archive/?tag='+q(t),t,'chip') for t in taglist(a))
+ related=sorted([x for x in data if x is not a],key=lambda x:len(set(taglist(x))&set(taglist(a)))+(x['category']==a['category'])+3*bool(a.get('series') and a.get('series')==x.get('series')),reverse=True)[:3]
+ seriesnav=''
+ if a.get('seriesPart'):
+  seriesnav='<p>'+link(b,'series/every-accusation-is-an-admission/',f'Series · Part {a["seriesPart"]} of 6 →','more')+'</p>'
+ summary=f'<aside class="summary"><span class="kicker">From the article</span><p>{E(a["passages"][0])}</p></aside>' if a['passages'] else ''
+ body=f'''<div class="progress" id="progress"></div><div class="article-shell"><p>{link(b,'archive/','← All analysis','more')}</p><article><span class="kicker">{E(a['category'])} · Commentary &amp; analysis</span>{seriesnav}<h1>{E(a['title'])}</h1><p class="dek">{E(a['description'])}</p><div class="meta">By Eric Sarabia, Esq. · {day(a)} · {a['readMinutes']} min read</div><div class="article-tools"><button class="save" data-save="{E(a['page'])}">Save article</button><button class="btn" id="size-down" aria-label="Smaller text">A−</button><button class="btn" id="size-up" aria-label="Larger text">A+</button><button class="btn" id="listen">Listen</button><button class="btn" id="print">Print / PDF</button><button class="btn" id="share">Share</button></div><div class="chips">{tags}</div>{summary}{toc}<div class="article-text" data-page="{E(a['page'])}">{a['body']}</div><p class="status">Originally published on <a href="{E(a['link'])}">Substack</a>. The author's analysis is reproduced from the public export; original source links are retained.</p></article><div class="related">{section('Related analysis',related,b,'archive/')}</div></div>'''
+ output(a['page']+'index.html',shell(a['title'],a['description'],a['page'],b,body,a))
+# archive data and browse
+research=[{k:a[k] for k in ['title','description','category','date','page','tags','readMinutes','searchText','passages'] if k in a} | {'series':a.get('series','')} for a in data]
+for i,a in enumerate(research):
+ output(f'data/research/{i+1}.json',json.dumps(a,ensure_ascii=False,separators=(',',':')))
+output('data/research.json',json.dumps([f'data/research/{i+1}.json' for i in range(len(research))]))
+# Keep original index structure plus verified normalized descriptions and reading times.
+output('data/substack.json',json.dumps([{k:v for k,v in a.items() if k not in {'body','headings','passages','searchText'}} for a in data],ensure_ascii=False,indent=2))
+categories=sorted(set(a['category'] for a in data))
+opts=''.join(f'<option>{E(c)}</option>' for c in categories)
+page('archive/','Analysis archive','Browse published Beyond Illusions analysis by category, keyword and editorial tag.',heading('Analysis archive','Search all published articles.')+f'<section class="section"><div class="filters"><input id="q" type="search" aria-label="Search articles" placeholder="Search the full article archive"><select id="category" aria-label="Category"><option value="">All categories</option>{opts}</select><select id="tag" aria-label="Editorial tag"><option value="">All editorial tags</option></select></div><p id="result-count" role="status"></p><div id="archive-results" class="archive-list"><noscript>{"".join(card(a,"../") for a in data)}</noscript></div></section>')
+# country/industry/institution topic pages with real editorial tag matches
+groups={'countries':'Country intelligence','regions':'Regional intelligence','industries':'Industry intelligence','keyPlayers':'Institutional & key player intelligence','topics':'Law, policy & economic topics'}
+topiclinks={};allpages=[]
+for group,label in groups.items():
+ vals=sorted({t for a in data for t in a['tags'].get(group,[])})
+ tlinks=[]
+ for t in vals:
+  p='intelligence/'+group.lower()+'/'+slug(t)+'/'
+  matching=[a for a in data if t in a['tags'].get(group,[])]
+  tlinks.append(f'<a class="topic" href="../{p}"><strong>{E(t)}</strong><small>{len(matching)} articles</small></a>')
+  page(p,t+' intelligence',f'Beyond Illusions analysis tagged {t}.',heading(t,label)+f'<p><button class="btn" data-follow="{E(t)}">Follow topic</button></p>'+section('Related analysis',matching,'../../../','archive/?tag='+q(t)),'../../../')
+  allpages.append(p)
+ topiclinks[group]=''.join(tlinks)
+page('intelligence/','Global intelligence','Research by country, industry, institution and issue.',heading('Global intelligence','Explore the relationships between global events, institutions, economic interests and law.')+''.join(f'<section class="section"><div class="heading"><h2>{E(label)}</h2></div><div class="topic-grid">{topiclinks[group]}</div></section>' for group,label in groups.items()))
+# homepage
+lead=data[0];brief=data[3:8];capital=[a for a in data if a['category']=='Capital Flows' or set(taglist(a))&{'Currency manipulation','Payment systems','Stock markets','Capital allocation','Subsidies'}]
+series=sorted([a for a in data if a.get('seriesPart')],key=lambda a:a['seriesPart'])
+globalspot=[a for a in data if set(taglist(a))&{'Africa','Brazil','Ukraine','Iran'}]
+topic_summary=''.join(f'<a class="topic" href="intelligence/#{k}"><strong>{E(v)}</strong><small>Browse related research</small></a>' for k,v in list(groups.items())[:3])
+# No fake recent headlines: show most recent archive, date visibly.
+home=f'''<div id="breaking-analysis" data-date="{iso(lead)}" class="section" hidden><strong>Breaking analysis</strong> · {link('',lead['page'],lead['title'],'more')}</div><div class="edition"><span>Latest edition · {day(lead)}</span><span>{len(data)} published analyses</span></div><section class="news" aria-label="Top stories"><div class="lead"><span class="kicker">Featured analysis · {E(lead['category'])}</span><h1>{link('',lead['page'],lead['title'])}</h1><p class="dek">{E(lead['description'])}</p><div class="meta">Eric Sarabia, Esq. · {day(lead)} · {lead['readMinutes']} min read</div><p>{link('',lead['page'],'Read the analysis →','more')}</p></div><div><span class="kicker">Latest analysis</span>{"".join(card(a) for a in data[1:3])}</div><aside class="brief"><h2 class="section-title">The briefing</h2>{"".join(card(a) for a in brief)}<p>{link('','archive/','Browse the archive →','more')}</p></aside></section>'''
+home+='<section class="feature-band"><div><span class="kicker">Capital flows</span><h2>Follow the money.</h2><p>Explore investment, market incentives, ownership and the forces shaping economic power.</p>'+link('','capital/','Explore capital intelligence →','btn gold')+'</div><div>'+''.join(card(a) for a in capital[:2])+'</div></section>'
+home+=section('Global spotlight',globalspot[:3],more='intelligence/')
+home+='<section class="section"><div class="heading"><h2>Every Accusation Is an Admission</h2>'+link('','series/every-accusation-is-an-admission/','All six installments →','more')+'</div><p>Original editorial series · Read in sequence</p><div class="tiles">'+''.join(card(a) for a in series[:3])+'</div></section>'
+home+='<section class="section"><div class="heading"><h2>Intelligence & research</h2>'+link('','intelligence/','All topics →','more')+'</div><div class="topic-grid">'+''.join(f'<a class="topic" href="{p}"><strong>{t}</strong><small>{d}</small></a>' for p,t,d in [('intelligence/','Country & industry intelligence','Browse tagged research'),('dashboard/','Global data monitor','Economic indicators and source links'),('research/','Ask Beyond Illusions','Search original published analysis'),('facts/','Facts vs. Narrative','Evidence and analytical methodology'),('reading/','Your reading list','Save articles and follow topics'),('podcast/','Beyond Illusions podcast','Publication and channel updates')])+'</div></section>'
+home+=section('More from the archive',data[8:],more='archive/')
+home+='<section class="section columns"><div class="panel"><span class="kicker">Newsletter</span><h2>Understand what matters.</h2><p>Receive original analysis and follow the economic interests behind the headlines.</p><a class="btn dark" href="https://beyondillusions.substack.com/subscribe">Subscribe on Substack →</a></div><div class="panel"><span class="kicker">Our approach</span><h2>Facts. Context. Analysis.</h2><p>Define the issue, identify the governing rules, establish context and key players, examine evidence, and draw a conclusion.</p>'+link('','about/','Editorial methodology →','more')+'</div></section>'
+output('index.html',shell('Independent global affairs & economic analysis','Beyond Illusions: economic, geopolitical, legal and capital-flow analysis by Eric Sarabia, Esq.','', '',home))
+# topic-focused sections
+page('capital/','Follow the money','Capital flows, investment incentives, market structures and global economic power.',heading('Follow the money','Trace capital, ownership and economic incentives behind global events.')+section('Capital flows & markets',capital,'../','archive/?category=Capital%20Flows')+'<section class="section"><h2 class="section-title">Research questions</h2><ul><li>Where is capital coming from, and where is it going?</li><li>Who controls assets and investment decisions?</li><li>What policy incentives and constraints shape markets?</li><li>What are the long-term economic implications?</li></ul></section>')
+page('facts/','Facts vs. Narrative','The evidence-first methodology of Beyond Illusions.',heading('Facts vs. Narrative','Separate documented facts, claims, analysis and forecasts.')+'<section class="section"><div class="topic-grid">'+''.join(f'<div class="panel"><h3>{E(t)}</h3><p>{E(d)}</p></div>' for t,d in [('The claim','What has been asserted?'),('The evidence','What do primary sources establish?'),('Missing context','What relevant context is absent?'),('Economic interests','Who gains or loses?'),('Legal framework','Which rules and principles apply?'),('The assessment','What conclusions can the evidence support?')])+'</div></section>'+section('Explore published analyses',data[:6],'../','archive/'))
+page('reading/','My reading list','Your saved articles and followed topics, stored on this device.',heading('My reading list','Saved articles and topic preferences stay on this browser; no account is required.')+'<section class="section"><h2>Saved articles</h2><div class="archive-list" id="saved-list"></div><h2>Followed topics</h2><div id="followed-list"></div><h2>Recently viewed</h2><div class="archive-list" id="recent-results"></div><h2>Reading recommendations</h2><div class="archive-list" id="personal-results"></div></section>')
+# sources
+sources=[('International Monetary Fund','https://www.imf.org/en/Data','Macroeconomics and financial stability'),('World Bank Open Data','https://data.worldbank.org/','Development, growth and trade'),('OECD Data Explorer','https://data-explorer.oecd.org/','Economic and industrial statistics'),('FRED','https://fred.stlouisfed.org/','Economic and financial time series'),('BIS Statistics','https://www.bis.org/statistics/','Banking and cross-border finance'),('WTO','https://www.wto.org/english/res_e/statis_e/statis_e.htm','International trade'),('UN Data','https://data.un.org/','International statistics'),('SEC EDGAR','https://www.sec.gov/edgar/search/','Corporate filings'),('International Court of Justice','https://www.icj-cij.org/','Cases and legal decisions'),('US Treasury','https://home.treasury.gov/','Fiscal policy and sanctions')]
+resources=''.join(f'<div class="resource"><a href="{E(u)}">{E(n)} ↗</a><p>{E(d)}</p></div>' for n,u,d in sources)
+page('research/','Research library','Search the full article archive and explore primary sources.',heading('Ask Beyond Illusions','Search the publication’s original articles using questions or keywords.')+'<section class="section"><form id="research-form"><label for="research-query"><strong>What would you like to understand?</strong></label><input class="query-input" type="search" id="research-query" placeholder="e.g. China subsidies, currency manipulation, free markets" required><button class="btn dark">Search the archive</button></form><p class="status">This is a source-linked archive search, not a generative AI answer. Results are excerpts from published articles.</p><div id="research-results" aria-live="polite"></div></section><section class="section"><h2 class="section-title">Primary-source research library</h2>'+resources+'</section>')
+inds=[('NY.GDP.MKTP.CD','World GDP'),('FP.CPI.TOTL.ZG','Global inflation'),('NE.TRD.GNFS.ZS','Global trade')]
+markets=[('S&P 500','https://fred.stlouisfed.org/series/SP500'),('Brent crude','https://fred.stlouisfed.org/series/DCOILBRENTEU'),('US 10-year Treasury','https://fred.stlouisfed.org/series/DGS10'),('Broad US dollar index','https://fred.stlouisfed.org/series/DTWEXBGS'),('Federal funds rate','https://fred.stlouisfed.org/series/FEDFUNDS')]
+page('dashboard/','Global intelligence monitor','Official economic indicators and market-data sources.',heading('Global intelligence monitor','Latest available annual World Bank indicators, with official market source links.')+'<section class="section"><h2>Global economic indicators</h2><div class="indicators" id="indicator-grid">'+''.join(f'<div class="indicator" data-indicator="{c}"><span>{t}</span><strong>—</strong><p class="status">Loading latest available observation…</p><a class="more" href="https://data.worldbank.org/indicator/{c}">View source ↗</a></div>' for c,t in inds)+'</div><noscript>Enable JavaScript to request the latest observations, or open the indicator sources.</noscript></section><section class="section"><h2>Market monitor</h2><p>Open FRED for the latest available market observations; this website does not display unverified live prices.</p><div class="topic-grid">'+''.join(f'<a class="topic" href="{u}"><strong>{t}</strong><small>Official time series ↗</small></a>' for t,u in markets)+'</div></section>')
+page('podcast/','Beyond Illusions podcast','Long-form conversations and economic analysis.',heading('Beyond Illusions podcast','Long-form analysis of economic, legal and geopolitical forces.')+'<section class="section"><p>Podcast channel links will appear here once the publication supplies its YouTube, Spotify or Apple Podcasts URLs.</p><a class="btn dark" href="https://beyondillusions.substack.com/">Follow publication updates →</a></section>')
+page('about/','About & editorial standards','Beyond Illusions editorial methodology and publication transparency.',heading('About Beyond Illusions','Independent analysis by Eric Sarabia, Esq.')+'<section class="section columns"><div><h2>Our mission</h2><p>Navigate the noise and get to the heart of global issues through economics, law, history and capital flows. Eric Sarabia is an attorney with graduate training in economics and experience in investment and financial services.</p><h2>Analytical methodology</h2><ol><li>Identify the issue or question.</li><li>Identify the relevant rule, law or economic principle.</li><li>Establish historical context, facts and key players.</li><li>Analyze evidence and competing claims.</li><li>Draw conclusions and identify implications.</li></ol></div><div><h2>Editorial standards</h2><p>Differentiate fact, allegation, interpretation and opinion. Preserve original citations and identify the date of publication. Readers should evaluate the evidence and context of each article.</p><h2>Corrections and disclosures</h2><p>Readers can contact the publication via its Substack page to raise a factual correction or question. Any article-specific conflicts or financial interests should be disclosed alongside the relevant analysis. No blanket representation about conflicts is made here.</p><a class="btn dark" href="https://beyondillusions.substack.com/">Contact via Substack ↗</a></div></section>')
+# series
+page('series/every-accusation-is-an-admission/','Every Accusation Is an Admission','Six installments of the original editorial series.',heading('Every Accusation Is an Admission','Six installments examining political accusations, competing narratives and accountability.')+'<section class="section">'+''.join(f'<article class="story"><span class="kicker">Part {a["seriesPart"]} · {E(a["category"])}</span><h2>{link("../../",a["page"],a["title"])}</h2><p>{E(a["description"])}</p><div class="meta">{day(a)} · {a["readMinutes"]} min read</div></article>' for a in series)+'</section>','../../')
+paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/every-accusation-is-an-admission/']+allpages+[a['page'] for a in data]
+output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(SITE+p)+'</loc></url>' for p in paths)+'</urlset>')
+output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+SITE+'sitemap.xml\n')
+output('manifest.webmanifest',json.dumps({'name':'Beyond Illusions','short_name':'Beyond Illusions','start_url':'./','scope':'./','display':'standalone','background_color':'#081a2a','theme_color':'#081a2a','icons':[{'src':'assets/globe.svg','sizes':'any','type':'image/svg+xml','purpose':'any'}]}))
+print(f'Built {len(data)} full articles, {len(allpages)} topic pages, {len(paths)} sitemap URLs.')

@@ -15,20 +15,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate JavaScript
-        run: node --check app.js
-      - name: Validate Python
-        run: python -m py_compile scripts/sync_substack.py
-      - name: Validate JSON configuration and data
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          config=json.loads(Path("config/site.json").read_text())
-          posts=json.loads(Path("data/substack.json").read_text())
-          assert isinstance(config["substackUrl"],str)
-          assert isinstance(posts,list)
-          for file in ["index.html","styles.css","app.js","assets/globe.svg"]:
-              assert Path(file).is_file(),file
-          print("Static website files and configuration validated")
-          PY
+      - run: node --check premium.js && node --check sw.js
+      - run: python -m pip install lxml
+      - run: python scripts/validate_newspaper.py
