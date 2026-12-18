@@ -52,9 +52,15 @@ def clean(raw):
  text=' '.join(root.text_content().split())
  return (root.text or '')+''.join(lh.tostring(n,encoding='unicode',method='html') for n in root),headings,paragraphs,text
 for a in data:
- row=rows.get(a['title'].strip())
- if not row:raise ValueError('No public match: '+a['title'])
- body,heads,paras,txt=clean(z.read('posts/'+row['post_id']+'.html').decode('utf-8'))
+ row={}
+ if a.get('source')=='website':
+  source=(ROOT/a['sourceFile']).resolve()
+  if not source.is_relative_to((ROOT/'content').resolve()):raise ValueError('Invalid native article source')
+  body,heads,paras,txt=clean(source.read_text(encoding='utf-8'))
+ else:
+  row=rows.get(a['title'].strip())
+  if not row:raise ValueError('No public match: '+a['title'])
+  body,heads,paras,txt=clean(z.read('posts/'+row['post_id']+'.html').decode('utf-8'))
  if len(txt.split())<100:raise ValueError('Short article: '+a['title'])
  a['body'],a['headings'],a['passages'],a['searchText']=body,heads,paras,txt
  a['readMinutes']=max(1,math.ceil(len(txt.split())/220))
@@ -82,7 +88,8 @@ for a in data:
  if a.get('seriesPart'):
   seriesnav='<p>'+link(b,'series/every-accusation-is-an-admission/',f'Series · Part {a["seriesPart"]} of 6 →','more')+'</p>'
  summary=f'<aside class="summary"><span class="kicker">From the article</span><p>{E(a["passages"][0])}</p></aside>' if a['passages'] else ''
- body=f'''<div class="progress" id="progress"></div><div class="article-shell"><p>{link(b,'archive/','← All analysis','more')}</p><article><span class="kicker">{E(a['category'])} · Commentary &amp; analysis</span>{seriesnav}<h1>{E(a['title'])}</h1><p class="dek">{E(a['description'])}</p><div class="meta">By Eric Sarabia, Esq. · {day(a)} · {a['readMinutes']} min read</div><div class="article-tools"><button class="save" data-save="{E(a['page'])}">Save article</button><button class="btn" id="size-down" aria-label="Smaller text">A−</button><button class="btn" id="size-up" aria-label="Larger text">A+</button><button class="btn" id="listen">Listen</button><button class="btn" id="print">Print / PDF</button><button class="btn" id="share">Share</button></div><div class="chips">{tags}</div>{summary}{toc}<div class="article-text" data-page="{E(a['page'])}">{a['body']}</div><p class="status">Originally published on <a href="{E(a['link'])}">Substack</a>. The author's analysis is reproduced from the public export; original source links are retained.</p></article><div class="related">{section('Related analysis',related,b,'archive/')}</div></div>'''
+ publication_note='Originally published on Beyond Illusions.' if a.get('source')=='website' else f'Originally published on <a href="{E(a["link"])}">Substack</a>. The author’s analysis is reproduced from the public export; original source links are retained.'
+ body=f'''<div class="progress" id="progress"></div><div class="article-shell"><p>{link(b,'archive/','← All analysis','more')}</p><article><span class="kicker">{E(a['category'])} · Commentary &amp; analysis</span>{seriesnav}<h1>{E(a['title'])}</h1><p class="dek">{E(a['description'])}</p><div class="meta">By Eric Sarabia, Esq. · {day(a)} · {a['readMinutes']} min read</div><div class="article-tools"><button class="save" data-save="{E(a['page'])}">Save article</button><button class="btn" id="size-down" aria-label="Smaller text">A−</button><button class="btn" id="size-up" aria-label="Larger text">A+</button><button class="btn" id="listen">Listen</button><button class="btn" id="print">Print / PDF</button><button class="btn" id="share">Share</button></div><div class="chips">{tags}</div>{summary}{toc}<div class="article-text" data-page="{E(a['page'])}">{a['body']}</div><p class="status">{publication_note}</p></article><div class="related">{section('Related analysis',related,b,'archive/')}</div></div>'''
  output(a['page']+'index.html',shell(a['title'],a['description'],a['page'],b,body,a))
 # archive data and browse
 research=[{k:a[k] for k in ['title','description','category','date','page','tags','readMinutes','searchText','passages'] if k in a} | {'series':a.get('series','')} for a in data]
@@ -115,7 +122,7 @@ globalspot=[a for a in data if set(taglist(a))&{'Africa','Brazil','Ukraine','Ira
 topic_summary=''.join(f'<a class="topic" href="intelligence/#{k}"><strong>{E(v)}</strong><small>Browse related research</small></a>' for k,v in list(groups.items())[:3])
 # No fake recent headlines: show most recent archive, date visibly.
 home=f'''<div id="breaking-analysis" data-date="{iso(lead)}" class="section" hidden><strong>Breaking analysis</strong> · {link('',lead['page'],lead['title'],'more')}</div><div class="edition"><span>Latest edition · {day(lead)}</span><span>{len(data)} published analyses</span></div><section class="news" aria-label="Top stories"><div class="lead"><span class="kicker">Featured analysis · {E(lead['category'])}</span><h1>{link('',lead['page'],lead['title'])}</h1><p class="dek">{E(lead['description'])}</p><div class="meta">Eric Sarabia, Esq. · {day(lead)} · {lead['readMinutes']} min read</div><p>{link('',lead['page'],'Read the analysis →','more')}</p></div><div><span class="kicker">Latest analysis</span>{"".join(card(a) for a in data[1:3])}</div><aside class="brief"><h2 class="section-title">The briefing</h2>{"".join(card(a) for a in brief)}<p>{link('','archive/','Browse the archive →','more')}</p></aside></section>'''
-home+='<section class="feature-band"><div><span class="kicker">Capital flows</span><h2>Follow the money.</h2><p>Explore investment, market incentives, ownership and the forces shaping economic power.</p>'+link('','capital/','Explore capital intelligence →','btn gold')+'</div><div>'+''.join(card(a) for a in capital[:2])+'</div></section>'
+home+='<section class="feature-band"><div><span class="kicker">Capital flows</span><h2>Follow the money.</h2><p>Explore investment, market incentives, ownership and the forces shaping economic power.</p>'+link('','capital/','Explore capital intelligence →','btn gold')+'<p><a class="more" href="dashboard/#flows">Open the capital-flow dashboard</a></p></div><div>'+''.join(card(a) for a in capital[:2])+'</div></section>'
 home+=section('Global spotlight',globalspot[:3],more='intelligence/')
 home+='<section class="section"><div class="heading"><h2>Every Accusation Is an Admission</h2>'+link('','series/every-accusation-is-an-admission/','All six installments →','more')+'</div><p>Original editorial series · Read in sequence</p><div class="tiles">'+''.join(card(a) for a in series[:3])+'</div></section>'
 home+='<section class="section"><div class="heading"><h2>Intelligence & research</h2>'+link('','intelligence/','All topics →','more')+'</div><div class="topic-grid">'+''.join(f'<a class="topic" href="{p}"><strong>{t}</strong><small>{d}</small></a>' for p,t,d in [('intelligence/','Country & industry intelligence','Browse tagged research'),('dashboard/','Global data monitor','Economic indicators and source links'),('research/','Ask Beyond Illusions','Search original published analysis'),('facts/','Facts vs. Narrative','Evidence and analytical methodology'),('reading/','Your reading list','Save articles and follow topics'),('podcast/','Beyond Illusions podcast','Publication and channel updates')])+'</div></section>'
