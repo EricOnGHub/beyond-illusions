@@ -1,6 +1,7 @@
-"""Regenerate the public newspaper from approved articles and a Substack export.
-Usage: python scripts/build_newspaper.py path/to/export.zip
-Only articles already in data/substack.json and explicitly published to everyone are included.
+"""Regenerate the public newspaper from the approved article manifest.
+Usage: python scripts/build_newspaper.py [path/to/private/substack-export.zip]
+Without an export, use preserved published article bodies and website-native sources.
+An export is only needed for new Substack imports; only explicitly public posts are imported.
 No subscriber lists, unpublished posts or paid-only posts are copied.
 Requires lxml. Existing URLs are retained.
 """
@@ -14,11 +15,18 @@ ROOT=Path(__file__).resolve().parent.parent
 SITE='https://ericonghub.github.io/beyond-illusions/'
 E=lambda v:html.escape(str(v or ''),quote=True)
 data=json.loads((ROOT/'data/substack.json').read_text())
-z=zipfile.ZipFile(sys.argv[1])
-rows=list(csv.DictReader(io.StringIO(z.read('posts.csv').decode('utf-8-sig'))))
-rows={r['title'].strip():r for r in rows if r['is_published'].lower()=='true' and r['audience']=='everyone'}
+if len(sys.argv)>2:raise SystemExit('Usage: build_newspaper.py [private-export.zip]')
+z=zipfile.ZipFile(sys.argv[1]) if len(sys.argv)==2 else None
+rows={}
+if z:
+ rows={r['title'].strip():r for r in csv.DictReader(io.StringIO(z.read('posts.csv').decode('utf-8-sig'))) if r['is_published'].lower()=='true' and r['audience']=='everyone'}
+# Preserve independently maintained application pages and avoid unnecessary file writes.
+STATIC_PAGES={'dashboard/index.html','reading/index.html','research/index.html','podcast/index.html','about/index.html'}
+
 def output(path,body):
- p=ROOT/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body,encoding='utf-8')
+ p=ROOT/path
+ if p.exists() and (path in STATIC_PAGES or p.read_text(encoding='utf-8')==body):return
+ p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body,encoding='utf-8')
 def slug(s):return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
 def day(a):return parsedate_to_datetime(a['date']).strftime('%b %d, %Y')
 def iso(a):return parsedate_to_datetime(a['date']).isoformat()
@@ -57,10 +65,20 @@ for a in data:
   source=(ROOT/a['sourceFile']).resolve()
   if not source.is_relative_to((ROOT/'content').resolve()):raise ValueError('Invalid native article source')
   body,heads,paras,txt=clean(source.read_text(encoding='utf-8'))
- else:
+ elif z:
   row=rows.get(a['title'].strip())
   if not row:raise ValueError('No public match: '+a['title'])
   body,heads,paras,txt=clean(z.read('posts/'+row['post_id']+'.html').decode('utf-8'))
+ else:
+  # Only previously approved articles with existing on-site full text may be reused.
+  existing=(ROOT/a['page']/'index.html').resolve()
+  if not existing.is_relative_to((ROOT/'articles').resolve()) or not existing.is_file():
+   raise ValueError('Missing preserved public article; supply an approved Substack export: '+a['title'])
+  blocks=lh.parse(str(existing)).xpath('//*[contains(concat(" ",normalize-space(@class)," ")," article-text ")]')
+  if len(blocks)!=1:raise ValueError('Missing existing full article: '+a['title'])
+  block=blocks[0]
+  raw=(block.text or '')+''.join(lh.tostring(n,encoding='unicode',method='html') for n in block)
+  body,heads,paras,txt=clean(raw)
  if len(txt.split())<100:raise ValueError('Short article: '+a['title'])
  a['body'],a['headings'],a['passages'],a['searchText']=body,heads,paras,txt
  a['readMinutes']=max(1,math.ceil(len(txt.split())/220))
@@ -93,9 +111,19 @@ for a in data:
  output(a['page']+'index.html',shell(a['title'],a['description'],a['page'],b,body,a))
 # archive data and browse
 research=[{k:a[k] for k in ['title','description','category','date','page','tags','readMinutes','searchText','passages'] if k in a} | {'series':a.get('series','')} for a in data]
-for i,a in enumerate(research):
- output(f'data/research/{i+1}.json',json.dumps(a,ensure_ascii=False,separators=(',',':')))
-output('data/research.json',json.dumps([f'data/research/{i+1}.json' for i in range(len(research))]))
+# Preserve established research file paths and assign stable names to new articles.
+old_refs=json.loads((ROOT/'data/research.json').read_text()) if (ROOT/'data/research.json').exists() else []
+research_by_page={}
+for ref in old_refs:
+ if (ROOT/ref).is_file():
+  record=json.loads((ROOT/ref).read_text())
+  research_by_page[record['page']]=ref
+refs=[]
+for a in research:
+ ref=research_by_page.get(a['page'],f'data/research/{a["page"].strip("/").split("/")[-1]}.json')
+ output(ref,json.dumps(a,ensure_ascii=False,separators=(',',':')))
+ refs.append(ref)
+output('data/research.json',json.dumps(refs))
 # Keep original index structure plus verified normalized descriptions and reading times.
 output('data/substack.json',json.dumps([{k:v for k,v in a.items() if k not in {'body','headings','passages','searchText'}} for a in data],ensure_ascii=False,indent=2))
 categories=sorted(set(a['category'] for a in data))
@@ -130,7 +158,7 @@ home+=section('More from the archive',data[8:],more='archive/')
 home+='<section class="section columns"><div class="panel"><span class="kicker">Newsletter</span><h2>Understand what matters.</h2><p>Receive original analysis and follow the economic interests behind the headlines.</p><a class="btn dark" href="https://beyondillusions.substack.com/subscribe">Subscribe on Substack →</a></div><div class="panel"><span class="kicker">Our approach</span><h2>Facts. Context. Analysis.</h2><p>Define the issue, identify the governing rules, establish context and key players, examine evidence, and draw a conclusion.</p>'+link('','about/','Editorial methodology →','more')+'</div></section>'
 output('index.html',shell('Independent global affairs & economic analysis','Beyond Illusions: economic, geopolitical, legal and capital-flow analysis by Eric Sarabia, Esq.','', '',home))
 # topic-focused sections
-page('capital/','Follow the money','Capital flows, investment incentives, market structures and global economic power.',heading('Follow the money','Trace capital, ownership and economic incentives behind global events.')+section('Capital flows & markets',capital,'../','archive/?category=Capital%20Flows')+'<section class="section"><h2 class="section-title">Research questions</h2><ul><li>Where is capital coming from, and where is it going?</li><li>Who controls assets and investment decisions?</li><li>What policy incentives and constraints shape markets?</li><li>What are the long-term economic implications?</li></ul></section>')
+page('capital/','Follow the money','Capital flows, investment incentives, market structures and global economic power.',heading('Follow the money','Trace capital, ownership and economic incentives behind global events.').replace('</section>','<p><a class="btn dark" href="../dashboard/#flows">Open capital-flow dashboard</a> &nbsp; <a class="more" href="../dashboard/#markets">Explore global markets</a></p></section>')+section('Capital flows & markets',capital,'../','archive/?category=Capital%20Flows')+'<section class="section"><h2 class="section-title">Research questions</h2><ul><li>Where is capital coming from, and where is it going?</li><li>Who controls assets and investment decisions?</li><li>What policy incentives and constraints shape markets?</li><li>What are the long-term economic implications?</li></ul></section>')
 page('facts/','Facts vs. Narrative','The evidence-first methodology of Beyond Illusions.',heading('Facts vs. Narrative','Separate documented facts, claims, analysis and forecasts.')+'<section class="section"><div class="topic-grid">'+''.join(f'<div class="panel"><h3>{E(t)}</h3><p>{E(d)}</p></div>' for t,d in [('The claim','What has been asserted?'),('The evidence','What do primary sources establish?'),('Missing context','What relevant context is absent?'),('Economic interests','Who gains or loses?'),('Legal framework','Which rules and principles apply?'),('The assessment','What conclusions can the evidence support?')])+'</div></section>'+section('Explore published analyses',data[:6],'../','archive/'))
 page('reading/','My reading list','Your saved articles and followed topics, stored on this device.',heading('My reading list','Saved articles and topic preferences stay on this browser; no account is required.')+'<section class="section"><h2>Saved articles</h2><div class="archive-list" id="saved-list"></div><h2>Followed topics</h2><div id="followed-list"></div><h2>Recently viewed</h2><div class="archive-list" id="recent-results"></div><h2>Reading recommendations</h2><div class="archive-list" id="personal-results"></div></section>')
 # sources

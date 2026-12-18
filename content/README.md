@@ -1,0 +1,45 @@
+# Article publishing
+
+Website-native articles are the public, author-approved text supplied to Beyond Illusions. Keep one HTML body per article in this directory. The byline, title, subtitle, publication date, reading time, table of contents, and editorial tags are rendered from metadata; do not duplicate them in the HTML body.
+
+To publish a new article from the Beyond Illusions chat:
+
+1. Use the submitted article text as the approved source. Flag substantive edits for review and do not invent citations, dates, or externally published versions.
+2. Prepare a temporary HTML fragment made of paragraphs, headings (`h2` and `h3`), quotations, and source links. Prepare temporary metadata JSON:
+
+```json
+{
+  "title": "Article title",
+  "subtitle": "Article subtitle",
+  "date": "2026-12-17",
+  "category": "Law & Policy",
+  "tags": {
+    "countries": ["United States"],
+    "regions": [],
+    "topics": ["Media narratives"],
+    "industries": ["Media"],
+    "keyPlayers": []
+  }
+}
+```
+
+The available categories are Geopolitics, Economics, Capital Flows, Industries and Law & Policy. Use existing tags where suitable; the build automatically creates pages for new tags. The publication date is interpreted as a calendar date. An optional unique lowercase hyphenated `slug` may be supplied.
+
+3. From the latest `main` checkout run:
+
+```sh
+python -m pip install lxml
+python scripts/publish_article.py --metadata /tmp/article.json --body /tmp/article.html
+python scripts/validate_newspaper.py
+git diff --stat
+```
+
+The publishing command rejects duplicates and generates a permanent article page, homepage featured analysis, archive, full-text search, topic pages, related analysis, and sitemap. It updates the site-wide article manifest automatically. It does not publish to Substack or change website hosting/access.
+
+4. Inspect the new title, subtitle, byline (**By Eric Sarabia, Esq.**), article body, date, source links, and homepage position. Review the diff for unintended changes and preserve independently maintained dashboard pages. Never commit private exports, subscriber data, credentials, draft notes, or temporary input files. Only commit the intended public files.
+
+5. Commit and push to `main` in one atomic update. Confirm both the Validate website and GitHub Pages deployment workflows succeeded. Report the article URL and any editorial adjustments or verification limitations.
+
+## Corrections
+
+For corrections to an existing native article, change its source HTML and manifest metadata in place, retain its URL, run `python scripts/build_newspaper.py`, validate, and publish. Do not create a duplicate article. Imported articles retain their existing on-site bodies; a new Substack import requires a private export and explicit public approval.
