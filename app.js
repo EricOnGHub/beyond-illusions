@@ -1,28 +1,18 @@
 "use strict";
 const CATEGORIES=["Home","World","Economics","Markets","Industries","Capital Flows","Geopolitics","Law & Policy","Analysis","Series","Podcast","About"];
-const TOPIC_IMAGES={
-  "World":"https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=900&q=80",
-  "Economics":"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
-  "Markets":"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
-  "Industries":"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
-  "Capital Flows":"https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
-  "Geopolitics":"https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=900&q=80",
-  "Law & Policy":"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=80"
-};
 const PREVIEWS=[
- {slug:"tariffs-trade-global-power",title:"Tariffs, Trade, and Global Power",category:"Geopolitics",description:"The economic forces, strategic interests and capital movements behind competition between the United States and China.",image:TOPIC_IMAGES.World,preview:true},
- {slug:"new-global-trade-map",title:"The New Global Trade Map",category:"World",description:"How supply chains, industrial policy and shifting investment patterns shape economic relationships.",image:TOPIC_IMAGES.World,preview:true},
- {slug:"private-capital-geopolitics",title:"Private Capital's Growing Role in Geopolitics",category:"Capital Flows",description:"Understanding private equity, sovereign wealth funds and the ownership of strategic industries.",image:TOPIC_IMAGES["Capital Flows"],preview:true},
- {slug:"energy-transition-capital",title:"The Energy Transition: Capital, Winners and Risk",category:"Industries",description:"Where investment is moving and how to distinguish forecasts from demonstrated results.",image:"https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=900&q=80",preview:true},
- {slug:"semiconductor-power",title:"The Semiconductor Battle: Chips, Capital and National Security",category:"Industries",description:"What control over chip design, fabrication and investment may mean for the global economy.",image:TOPIC_IMAGES.Industries,preview:true},
- {slug:"sovereign-capital",title:"Where Global Capital Is Moving",category:"Markets",description:"A framework for tracing investments, financial incentives and political exposure.",image:TOPIC_IMAGES.Economics,preview:true},
- {slug:"europe-competitiveness",title:"Europe's Competitiveness Question",category:"Economics",description:"Which structural forces shape productivity, investment and economic growth?",image:"https://images.unsplash.com/photo-1485081669829-bacb8c7bb1f3?auto=format&fit=crop&w=900&q=80",preview:true},
- {slug:"sanctions-law-markets",title:"Sanctions, Markets and Global Capital",category:"Law & Policy",description:"How legal frameworks and cross-border restrictions shape investor and corporate decisions.",image:TOPIC_IMAGES["Law & Policy"],preview:true}
+ {slug:"tariffs-trade-global-power",title:"Tariffs, Trade, and Global Power",category:"Geopolitics",description:"The economic forces, strategic interests and capital movements behind competition between the United States and China.",preview:true},
+ {slug:"new-global-trade-map",title:"The New Global Trade Map",category:"World",description:"How supply chains, industrial policy and shifting investment patterns shape economic relationships.",preview:true},
+ {slug:"private-capital-geopolitics",title:"Private Capital's Growing Role in Geopolitics",category:"Capital Flows",description:"Understanding private equity, sovereign wealth funds and the ownership of strategic industries.",preview:true},
+ {slug:"energy-transition-capital",title:"The Energy Transition: Capital, Winners and Risk",category:"Industries",description:"Where investment is moving and how to distinguish forecasts from demonstrated results.",preview:true},
+ {slug:"semiconductor-power",title:"The Semiconductor Battle: Chips, Capital and National Security",category:"Industries",description:"What control over chip design, fabrication and investment may mean for the global economy.",preview:true},
+ {slug:"sovereign-capital",title:"Where Global Capital Is Moving",category:"Markets",description:"A framework for tracing investments, financial incentives and political exposure.",preview:true},
+ {slug:"europe-competitiveness",title:"Europe's Competitiveness Question",category:"Economics",description:"Which structural forces shape productivity, investment and economic growth?",preview:true},
+ {slug:"sanctions-law-markets",title:"Sanctions, Markets and Global Capital",category:"Law & Policy",description:"How legal frameworks and cross-border restrictions shape investor and corporate decisions.",preview:true}
 ];
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeHref=(url)=>{try{const u=new URL(url,location.href);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
-const safeImage=(url)=>safeHref(url)||TOPIC_IMAGES.World;
 const slugify=(s)=>String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90);
 const state={category:"Home",search:"",stories:PREVIEWS.slice(),config:{publicationName:"Beyond Illusions",substackUrl:"",youtubeUrl:"",spotifyUrl:""},liveCount:0};
 function notice(message){const el=$("#notice");el.textContent=message;el.hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(()=>el.hidden=true,5500)}
@@ -49,7 +39,6 @@ function fromFeed(raw){
  title:String(x.title),
  category:x.category&&CATEGORIES.includes(x.category)?x.category:"Analysis",
  description:String(x.description||x.excerpt||"Read the full article on Substack.").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,330),
- image:safeImage(x.image||x.enclosure||TOPIC_IMAGES["Capital Flows"]),
  date:x.pubDate||x.date||"",
  link:safeHref(x.link),
  page:typeof x.page==="string"&&/^articles\/[a-z0-9-]+\/$/.test(x.page)?x.page:"",
@@ -59,8 +48,8 @@ function fromFeed(raw){
 }
 function storyButton(a,small=false){
  const cat=esc(a.category),date=a.preview?"EDITORIAL CONCEPT":(a.date?new Date(a.date).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"PUBLISHED ON SUBSTACK");
- if(small)return '<button class="latest-item" data-slug="'+esc(a.slug)+'"><img loading="lazy" src="'+esc(safeImage(a.image))+'" alt=""><span><strong>'+esc(a.title)+'</strong><small>'+cat+' · '+esc(date)+'</small></span></button>';
- return '<button class="story-card" data-slug="'+esc(a.slug)+'"><div class="image-wrap"><img loading="lazy" src="'+esc(safeImage(a.image))+'" alt=""></div><span class="card-tag">'+cat+' <span aria-hidden="true">/</span> '+esc(date)+'</span><h3>'+esc(a.title)+'</h3><p>'+esc(a.description)+'</p><div class="card-meta">'+(a.preview?"EXPLORE THE ISSUE":"READ ARTICLE")+' →</div></button>';
+ if(small)return '<button class="latest-item" data-slug="'+esc(a.slug)+'"><span><strong>'+esc(a.title)+'</strong><small>'+cat+' · '+esc(date)+'</small></span></button>';
+ return '<button class="story-card" data-slug="'+esc(a.slug)+'"><span class="card-tag">'+cat+' <span aria-hidden="true">/</span> '+esc(date)+'</span><h3>'+esc(a.title)+'</h3><p>'+esc(a.description)+'</p><div class="card-meta">'+(a.preview?"EXPLORE THE ISSUE":"READ ARTICLE")+' →</div></button>';
 }
 function filtered(){
  const q=state.search.toLowerCase();
@@ -74,7 +63,6 @@ function updateHero(story){
  hero.querySelector(".eyebrow").textContent=story.preview?"FEATURED ANALYSIS · EDITORIAL PREVIEW":"FEATURED ANALYSIS · PUBLISHED ON SUBSTACK";
  hero.querySelector("[data-story]").dataset.story=story.slug;
  hero.querySelector("[data-story]").innerHTML=story.preview?"Explore the framework →":"Read the analysis →";
- hero.style.backgroundImage="url("+JSON.stringify(safeImage(story.image))+")";
 }
 function renderNav(){
  $("#nav-links").innerHTML=CATEGORIES.map(c=>'<button type="button" data-nav="'+esc(c)+'" class="'+(c===state.category?"active":"")+'">'+esc(c)+'</button>').join("");
@@ -114,7 +102,7 @@ function showStory(slug,push=true){
  const content=a.preview?
   '<p class="editorial-note">Editorial concept only. This is a proposed article topic and analytical outline, not a reported or published article. No conclusions have been asserted.</p><h2>Questions for investigation</h2><p>'+esc(a.description)+'</p><h2>Beyond Illusions analysis framework</h2><ol>'+framework.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol><p>Supporting legal authorities, economic data, source documents and competing viewpoints will be included when the article is commissioned and researched.</p>':
   '<p>'+esc(a.description)+'</p><p>The full original article is published on Substack. Follow the link below for the complete text, references and subscription options.</p><a class="button button-dark external-action" target="_blank" rel="noopener noreferrer" href="'+esc(a.link)+'">Read the full article on Substack ↗</a>';
- $("#article-body").innerHTML='<div class="article-eyebrow">'+esc(a.category.toUpperCase())+' / '+(a.preview?"EDITORIAL PREVIEW":"PUBLISHED ANALYSIS")+'</div><h1>'+esc(a.title)+'</h1><p class="dek">'+esc(a.description)+'</p><div class="article-meta">BEYOND ILLUSIONS'+(date?' · '+esc(date.toUpperCase()):'')+'</div><img class="article-image" src="'+esc(safeImage(a.image))+'" alt="Editorial illustration">'+content;
+ $("#article-body").innerHTML='<div class="article-eyebrow">'+esc(a.category.toUpperCase())+' / '+(a.preview?"EDITORIAL PREVIEW":"PUBLISHED ANALYSIS")+'</div><h1>'+esc(a.title)+'</h1><p class="dek">'+esc(a.description)+'</p><div class="article-meta">BEYOND ILLUSIONS'+(date?' · '+esc(date.toUpperCase()):'')+'</div>'+content;
  $("#article-view").hidden=false;document.body.classList.add("article-open");$("#article-view").scrollTop=0;
  if(push)history.pushState({story:slug},"","?story="+encodeURIComponent(slug));
 }
