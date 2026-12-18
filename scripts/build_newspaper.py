@@ -12,6 +12,7 @@ from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlparse
 from lxml import html as lh
 from global_south import REGIONS, REGION_SLUGS, classify
+from editorial_series import series_catalog
 ROOT=Path(__file__).resolve().parent.parent
 SITE='https://ericonghub.github.io/beyond-illusions/'
 E=lambda v:html.escape(str(v or ''),quote=True)
@@ -86,8 +87,10 @@ for a in data:
  if a['description'].strip().lower().startswith('by eric') or not a['description'].strip():
   a['description']=row.get('subtitle','').strip() or (paras[0][:240].rsplit(' ',1)[0]+'…' if paras else a['title'])
 data.sort(key=lambda a:parsedate_to_datetime(a['date']),reverse=True)
+series_groups=series_catalog(data)
+series_by_name={g['name']:g for g in series_groups}
 def section_nav(base,path=''):
- nav=[('','Home'),('global-south/','Global South'),('archive/?category=Geopolitics','Geopolitics'),('archive/?category=Economics','Economics'),('archive/?category=Capital%20Flows','Capital Flows'),('archive/?category=Industries','Industries'),('archive/?category=Law%20%26%20Policy','Law & Policy'),('intelligence/','Intelligence'),('dashboard/','Data'),('series/every-accusation-is-an-admission/','Series'),('research/','Research'),('podcast/','Podcast')]
+ nav=[('','Home'),('global-south/','Global South'),('archive/?category=Geopolitics','Geopolitics'),('archive/?category=Economics','Economics'),('archive/?category=Capital%20Flows','Capital Flows'),('archive/?category=Industries','Industries'),('archive/?category=Law%20%26%20Policy','Law & Policy'),('intelligence/','Intelligence'),('dashboard/','Data'),('series/','Series'),('research/','Research'),('podcast/','Podcast')]
  items=[]
  for url_,label in nav:
   if url_=='global-south/':
@@ -124,12 +127,35 @@ def gs_region_cards(base):
  return '<div class="gs-region-grid">'+''.join(cards)+'</div>'
 def gs_hub_preview():
  return '<section class="gs-home" id="global-south"><div class="heading"><div><h2>'+link('',gs_path(),'Global South')+'</h2></div>'+link('',gs_path(),'Explore all '+str(len(gs_matches()))+' articles','more')+'</div>'+gs_region_cards('')+'</section>'
+def series_part_card(a,base):
+ return f'<article class="story series-story"><span class="kicker">Part {a["seriesPart"]} · {E(a["category"])}</span><h3>{link(base,a["page"],a["title"])}</h3><p>{E(a["description"])}</p><div class="meta">{day(a)} · {a["readMinutes"]} min read</div></article>'
+def series_preview(group,base,limit=None):
+ items=group['parts'][:limit] if limit else group['parts']
+ return '<section class="section series-preview"><div class="heading"><h2>'+link(base,group['path'],group['name'])+'</h2>'+link(base,group['path'],'Read the series','more')+'</div><p>'+E(group['description'])+'</p><div class="tiles">'+''.join(series_part_card(a,base) for a in items)+'</div></section>'
+def article_series_header(a,base):
+ group=series_by_name.get(a.get('series'))
+ if not group:return ''
+ items=[]
+ for part in group['parts']:
+  current=' aria-current="page"' if part['page']==a['page'] else ''
+  items.append(f'<a href="{E(base+part["page"])}"{current}>Part {part["seriesPart"]}</a>')
+ return '<div class="series-context"><p>'+link(base,group['path'],group['name'],'more')+f' · Part {a["seriesPart"]} of {group["total"]}</p><nav class="series-part-nav" aria-label="Series parts">'+''.join(items)+'</nav></div>'
+def article_series_footer(a,base):
+ group=series_by_name.get(a.get('series'))
+ if not group:return ''
+ parts=group['parts'];i=next(i for i,p in enumerate(parts) if p['page']==a['page'])
+ previous=parts[i-1] if i else None
+ following=parts[i+1] if i+1<len(parts) else None
+ items=[]
+ if previous:items.append('<a data-series-direction="previous" href="'+E(base+previous['page'])+'"><span class="kicker">Previous · Part '+str(previous['seriesPart'])+'</span><strong>'+E(previous['description'])+'</strong></a>')
+ if following:items.append('<a data-series-direction="next" href="'+E(base+following['page'])+'"><span class="kicker">Next · Part '+str(following['seriesPart'])+'</span><strong>'+E(following['description'])+'</strong></a>')
+ return '<nav class="series-traversal" aria-label="Continue the series"><div class="heading"><h2>Continue the series</h2>'+link(base,group['path'],'All installments','more')+'</div><div class="series-traversal-grid">'+''.join(items)+'</div></nav>'
 def shell(title,desc,path,base,content,article=None):
  canonical=SITE+path
  ld={'@context':'https://schema.org','@type':'NewsMediaOrganization','name':'Beyond Illusions','url':SITE}
  if article:ld={'@context':'https://schema.org','@type':'Article','headline':article['title'],'description':article['description'],'datePublished':iso(article),'author':{'@type':'Person','name':'Eric Sarabia'},'publisher':{'@type':'Organization','name':'Beyond Illusions','url':SITE},'mainEntityOfPage':canonical,'articleSection':article['category'],'keywords':taglist(article),'wordCount':len(article['searchText'].split()),'isAccessibleForFree':True}
 
- head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}"><title>{E(title)} | Beyond Illusions</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{E(canonical)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{E(canonical)}"><meta property="og:type" content="{'article' if article else 'website'}"><link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=3"><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')}</script><script defer src="{base}premium.js?v=2"></script></head>'''
+ head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}"><title>{E(title)} | Beyond Illusions</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{E(canonical)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{E(canonical)}"><meta property="og:type" content="{'article' if article else 'website'}"><link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=4"><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('<','\\u003c')}</script><script defer src="{base}premium.js?v=2"></script></head>'''
  header=f'''<body><a class="skip" href="#main">Skip to content</a><div class="utility"><div class="wrap"><span class="edition-label">INDEPENDENT ECONOMIC & GLOBAL AFFAIRS ANALYSIS</span><div>{link(base,'reading/','My reading list')} &nbsp;·&nbsp; <a href="https://beyondillusions.substack.com/subscribe">Newsletter</a></div></div></div><header class="mast"><div class="wrap mast-inner"><span class="edition-label">FACTS · CONTEXT · ANALYSIS</span><a class="mast-brand" href="{base or './'}"><img src="{base}assets/globe.svg" alt=""><span class="wordmark">Beyond Illusions</span></a><div class="mast-tools"><button class="icon" id="search-toggle" aria-expanded="false" aria-controls="site-search">Search</button><a class="btn gold" href="https://beyondillusions.substack.com/subscribe">Subscribe</a></div></div><p class="tagline">Decoding the World—One Event at a Time</p></header>{section_nav(base,path)}<div class="searchbar" id="site-search" hidden><form class="wrap" action="{base}archive/"><label for="global-q">Search articles</label><input id="global-q" name="q" type="search" placeholder="Countries, industries, people, topics…"><button class="btn dark">Search</button></form></div>'''
  footer=f'''<footer class="foot"><div class="wrap"><div><strong>Beyond Illusions</strong><p>Independent analysis by Eric Sarabia, Esq.</p></div><div>{link(base,'about/','About & editorial standards')}{link(base,'research/','Research library')}{link(base,'sitemap.xml','Sitemap')}<a href="https://beyondillusions.substack.com/">Substack</a><p><button class="icon" id="theme">Dark mode</button></p></div></div></footer></body></html>'''
  return head+header+f'<main id="main" class="wrap">{content}</main>'+footer
@@ -141,15 +167,13 @@ for a in data:
  b='../../';toc='<nav class="toc" aria-label="Article contents"><details open><summary><strong>In this article</strong></summary><ul>'+''.join(f'<li><a href="#{id}">{E(t)}</a></li>' for id,t in a['headings'])+'</ul></details></nav>' if a['headings'] else ''
  tags=''.join(link(b,'archive/?tag='+q(t),t,'chip') for t in taglist(a))
  related=sorted([x for x in data if x is not a],key=lambda x:len(set(taglist(x))&set(taglist(a)))+(x['category']==a['category'])+3*bool(a.get('series') and a.get('series')==x.get('series')),reverse=True)[:3]
- seriesnav=''
- if a.get('seriesPart'):
-  seriesnav='<p>'+link(b,'series/every-accusation-is-an-admission/',f'Series · Part {a["seriesPart"]} of 6 →','more')+'</p>'
+ seriesnav=article_series_header(a,b)
  summary=f'<aside class="summary"><span class="kicker">From the article</span><p>{E(a["passages"][0])}</p></aside>' if a['passages'] else ''
  publication_note='Originally published on Beyond Illusions.' if a.get('source')=='website' else f'Originally published on <a href="{E(a["link"])}">Substack</a>. The author’s analysis is reproduced from the public export; original source links are retained.'
- body=f'''<div class="progress" id="progress"></div><div class="article-shell"><p>{link(b,'archive/','← All analysis','more')}</p><article>{gs_region_links(a,b)}<span class="kicker">{E(a['category'])} · Commentary &amp; analysis</span>{seriesnav}<h1>{E(a['title'])}</h1><p class="dek">{E(a['description'])}</p><div class="meta">By Eric Sarabia, Esq. · {day(a)} · {a['readMinutes']} min read</div><div class="article-tools"><button class="save" data-save="{E(a['page'])}">Save article</button><button class="btn" id="size-down" aria-label="Smaller text">A−</button><button class="btn" id="size-up" aria-label="Larger text">A+</button><button class="btn" id="listen" aria-expanded="false" aria-controls="article-audio">Listen</button><button class="btn" id="print">Print / PDF</button><button class="btn" id="share">Share</button></div><section class="audio-panel" id="article-audio" aria-label="Article audio" hidden><p class="audio-credit">English audio narration · computer-generated voice</p><audio id="narration" controls preload="none" playsinline aria-label="Article narration" src="{b}audio/{E(a['page'].strip('/').split('/')[-1])}.mp3"></audio><div class="audio-actions"><a id="audio-download" href="{b}audio/{E(a['page'].strip('/').split('/')[-1])}.mp3" download>Download MP3</a><button id="voice-fallback" class="btn" type="button">Use device voice</button></div><p id="audio-status" class="status" role="status" aria-live="polite"></p></section><noscript><p><a href="{b}audio/{E(a['page'].strip('/').split('/')[-1])}.mp3">Listen to the article (MP3)</a></p></noscript><div class="chips">{tags}</div>{summary}{toc}<div class="article-text" data-page="{E(a['page'])}">{a['body']}</div><p class="status">{publication_note}</p></article><div class="related">{section('Related analysis',related,b,'archive/')}</div></div>'''
+ body=f'''<div class="progress" id="progress"></div><div class="article-shell"><p>{link(b,'archive/','← All analysis','more')}</p><article>{gs_region_links(a,b)}<span class="kicker">{E(a['category'])} · Commentary &amp; analysis</span>{seriesnav}<h1>{E(a['title'])}</h1><p class="dek">{E(a['description'])}</p><div class="meta">By Eric Sarabia, Esq. · {day(a)} · {a['readMinutes']} min read</div><div class="article-tools"><button class="save" data-save="{E(a['page'])}">Save article</button><button class="btn" id="size-down" aria-label="Smaller text">A−</button><button class="btn" id="size-up" aria-label="Larger text">A+</button><button class="btn" id="listen" aria-expanded="false" aria-controls="article-audio">Listen</button><button class="btn" id="print">Print / PDF</button><button class="btn" id="share">Share</button></div><section class="audio-panel" id="article-audio" aria-label="Article audio" hidden><p class="audio-credit">English audio narration · computer-generated voice</p><audio id="narration" controls preload="none" playsinline aria-label="Article narration" src="{b}audio/{E(a['page'].strip('/').split('/')[-1])}.mp3"></audio><div class="audio-actions"><a id="audio-download" href="{b}audio/{E(a['page'].strip('/').split('/')[-1])}.mp3" download>Download MP3</a><button id="voice-fallback" class="btn" type="button">Use device voice</button></div><p id="audio-status" class="status" role="status" aria-live="polite"></p></section><noscript><p><a href="{b}audio/{E(a['page'].strip('/').split('/')[-1])}.mp3">Listen to the article (MP3)</a></p></noscript><div class="chips">{tags}</div>{summary}{toc}<div class="article-text" data-page="{E(a['page'])}">{a['body']}</div>{article_series_footer(a,b)}<p class="status">{publication_note}</p></article><div class="related">{section('Related analysis',related,b,'archive/')}</div></div>'''
  output(a['page']+'index.html',shell(a['title'],a['description'],a['page'],b,body,a))
 # archive data and browse
-research=[{k:a[k] for k in ['title','description','category','date','page','tags','readMinutes','searchText','passages','globalSouth','globalSouthRegions'] if k in a} | {'series':a.get('series','')} for a in data]
+research=[{k:a[k] for k in ['title','description','category','date','page','tags','readMinutes','searchText','passages','globalSouth','globalSouthRegions','seriesPart','seriesTotal'] if k in a} | {'series':a.get('series','')} for a in data]
 # Preserve established research file paths and assign stable names to new articles.
 old_refs=json.loads((ROOT/'data/research.json').read_text()) if (ROOT/'data/research.json').exists() else []
 research_by_page={}
@@ -191,14 +215,13 @@ gs_descriptions={
 gs_pages=[gs_path()]+[gs_path(region) for region in REGIONS]
 gs_hub_title='Global South'
 gs_hub_desc='Independent analysis of sovereignty, development, economic policy and global power across Latin America, Asia and Africa.'
-page(gs_path(),gs_hub_title,gs_hub_desc,gs_intro(gs_hub_title,gs_hub_desc,'../',None)+gs_region_cards('../')+'<section class="section gs-articles"><div class="heading"><h2>All Global South analysis</h2><span class="meta">'+str(len(gs_matches()))+' articles</span></div><div class="tiles">'+''.join(gs_card(a,'../') for a in gs_matches())+'</div></section>')
+page(gs_path(),gs_hub_title,gs_hub_desc,gs_intro(gs_hub_title,gs_hub_desc,'../',None)+gs_region_cards('../')+''.join(series_preview(group,'../') for group in series_groups if all(a['globalSouth'] for a in group['parts']))+'<section class="section gs-articles"><div class="heading"><h2>All Global South analysis</h2><span class="meta">'+str(len(gs_matches()))+' articles</span></div><div class="tiles">'+''.join(gs_card(a,'../') for a in gs_matches())+'</div></section>')
 for region in REGIONS:
  items=gs_matches(region)
  page(gs_path(region),region+' | Global South',gs_descriptions[region],gs_intro(region,gs_descriptions[region],'../../',region)+'<section class="section gs-articles"><div class="heading"><h2>Latest '+E(region)+' analysis</h2><span class="meta">'+str(len(items))+' articles</span></div><div class="tiles">'+(''.join(gs_card(a,'../../') for a in items) if items else '<p>No published articles in this region yet.</p>')+'</div></section>','../../')
 
 # homepage
 lead=data[0];brief=data[3:8];capital=[a for a in data if a['category']=='Capital Flows' or set(taglist(a))&{'Currency manipulation','Payment systems','Stock markets','Capital allocation','Subsidies'}]
-series=sorted([a for a in data if a.get('seriesPart')],key=lambda a:a['seriesPart'])
 globalspot=[a for a in data if set(taglist(a))&{'Africa','Brazil','Ukraine','Iran'}]
 topic_summary=''.join(f'<a class="topic" href="intelligence/#{k}"><strong>{E(v)}</strong><small>Browse related research</small></a>' for k,v in list(groups.items())[:3])
 # No fake recent headlines: show most recent archive, date visibly.
@@ -206,7 +229,7 @@ home=f'''<div id="breaking-analysis" data-date="{iso(lead)}" class="section" hid
 home+=gs_hub_preview()
 home+='<section class="feature-band"><div><span class="kicker">Capital flows</span><h2>Follow the money.</h2><p>Explore investment, market incentives, ownership and the forces shaping economic power.</p>'+link('','capital/','Explore capital intelligence →','btn gold')+'<p><a class="more" href="dashboard/#flows">Open the capital-flow dashboard</a></p></div><div>'+''.join(card(a) for a in capital[:2])+'</div></section>'
 home+=section('Global spotlight',globalspot[:3],more='intelligence/')
-home+='<section class="section"><div class="heading"><h2>Every Accusation Is an Admission</h2>'+link('','series/every-accusation-is-an-admission/','All six installments →','more')+'</div><p>Original editorial series · Read in sequence</p><div class="tiles">'+''.join(card(a) for a in series[:3])+'</div></section>'
+home+=''.join(series_preview(group,'',3) for group in series_groups)
 home+='<section class="section"><div class="heading"><h2>Intelligence & research</h2>'+link('','intelligence/','All topics →','more')+'</div><div class="topic-grid">'+''.join(f'<a class="topic" href="{p}"><strong>{t}</strong><small>{d}</small></a>' for p,t,d in [('intelligence/','Country & industry intelligence','Browse tagged research'),('dashboard/','Global data monitor','Economic indicators and source links'),('research/','Ask Beyond Illusions','Search original published analysis'),('facts/','Facts vs. Narrative','Evidence and analytical methodology'),('reading/','Your reading list','Save articles and follow topics'),('podcast/','Beyond Illusions podcast','Publication and channel updates')])+'</div></section>'
 home+=section('More from the archive',data[8:],more='archive/')
 home+='<section class="section columns"><div class="panel"><span class="kicker">Newsletter</span><h2>Understand what matters.</h2><p>Receive original analysis and follow the economic interests behind the headlines.</p><a class="btn dark" href="https://beyondillusions.substack.com/subscribe">Subscribe on Substack →</a></div><div class="panel"><span class="kicker">Our approach</span><h2>Facts. Context. Analysis.</h2><p>Define the issue, identify the governing rules, establish context and key players, examine evidence, and draw a conclusion.</p>'+link('','about/','Editorial methodology →','more')+'</div></section>'
@@ -224,8 +247,12 @@ markets=[('S&P 500','https://fred.stlouisfed.org/series/SP500'),('Brent crude','
 page('dashboard/','Global intelligence monitor','Official economic indicators and market-data sources.',heading('Global intelligence monitor','Latest available annual World Bank indicators, with official market source links.')+'<section class="section"><h2>Global economic indicators</h2><div class="indicators" id="indicator-grid">'+''.join(f'<div class="indicator" data-indicator="{c}"><span>{t}</span><strong>—</strong><p class="status">Loading latest available observation…</p><a class="more" href="https://data.worldbank.org/indicator/{c}">View source ↗</a></div>' for c,t in inds)+'</div><noscript>Enable JavaScript to request the latest observations, or open the indicator sources.</noscript></section><section class="section"><h2>Market monitor</h2><p>Open FRED for the latest available market observations; this website does not display unverified live prices.</p><div class="topic-grid">'+''.join(f'<a class="topic" href="{u}"><strong>{t}</strong><small>Official time series ↗</small></a>' for t,u in markets)+'</div></section>')
 page('podcast/','Beyond Illusions podcast','Long-form conversations and economic analysis.',heading('Beyond Illusions podcast','Long-form analysis of economic, legal and geopolitical forces.')+'<section class="section"><p>Podcast channel links will appear here once the publication supplies its YouTube, Spotify or Apple Podcasts URLs.</p><a class="btn dark" href="https://beyondillusions.substack.com/">Follow publication updates →</a></section>')
 page('about/','About & editorial standards','Beyond Illusions editorial methodology and publication transparency.',heading('About Beyond Illusions','Independent analysis by Eric Sarabia, Esq.')+'<section class="section columns"><div><h2>Our mission</h2><p>Navigate the noise and get to the heart of global issues through economics, law, history and capital flows. Eric Sarabia is an attorney with graduate training in economics and experience in investment and financial services.</p><h2>Analytical methodology</h2><ol><li>Identify the issue or question.</li><li>Identify the relevant rule, law or economic principle.</li><li>Establish historical context, facts and key players.</li><li>Analyze evidence and competing claims.</li><li>Draw conclusions and identify implications.</li></ol></div><div><h2>Editorial standards</h2><p>Differentiate fact, allegation, interpretation and opinion. Preserve original citations and identify the date of publication. Readers should evaluate the evidence and context of each article.</p><h2>Corrections and disclosures</h2><p>Readers can contact the publication via its Substack page to raise a factual correction or question. Any article-specific conflicts or financial interests should be disclosed alongside the relevant analysis. No blanket representation about conflicts is made here.</p><a class="btn dark" href="https://beyondillusions.substack.com/">Contact via Substack ↗</a></div></section>')
-# series
-page('series/every-accusation-is-an-admission/','Every Accusation Is an Admission','Six installments of the original editorial series.',heading('Every Accusation Is an Admission','Six installments examining political accusations, competing narratives and accountability.')+'<section class="section">'+''.join(f'<article class="story"><span class="kicker">Part {a["seriesPart"]} · {E(a["category"])}</span><h2>{link("../../",a["page"],a["title"])}</h2><p>{E(a["description"])}</p><div class="meta">{day(a)} · {a["readMinutes"]} min read</div></article>' for a in series)+'</section>','../../')
+# Editorial series directory and individual series pages, in publication order.
+series_dir_desc='Read Beyond Illusions editorial series from the first installment to the last.'
+page('series/','Editorial series',series_dir_desc,heading('Editorial series',series_dir_desc)+''.join(series_preview(g,'../',3) for g in series_groups))
+for group in series_groups:
+ body=heading(group['name'],group['description'])+f'<section class="section series-installments"><div class="heading"><h2>Read in order</h2><span class="meta">{len(group["parts"])} of {group["total"]} installments</span></div><div class="tiles">'+''.join(series_part_card(a,'../../') for a in group['parts'])+'</div></section>'
+ page(group['path'],group['name'],group['description'],body,'../../')
 # Update only shared navigation and stylesheet version on independently maintained pages.
 for name in STATIC_PAGES:
  p=ROOT/name
@@ -233,9 +260,9 @@ for name in STATIC_PAGES:
  base='../'
  updated,n=re.subn(r'<nav class="nav" aria-label="Sections">.*?</nav>',lambda _:section_nav(base,name.removesuffix('index.html')),original,count=1,flags=re.S)
  if n!=1:raise ValueError('Missing shared nav on '+name)
- updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=3', updated)
+ updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=4', updated)
  if updated!=original:p.write_text(updated,encoding='utf-8')
-paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/every-accusation-is-an-admission/']+gs_pages+allpages+[a['page'] for a in data]
+paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/']+[g['path'] for g in series_groups]+gs_pages+allpages+[a['page'] for a in data]
 output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(SITE+p)+'</loc></url>' for p in paths)+'</urlset>')
 output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+SITE+'sitemap.xml\n')
 output('manifest.webmanifest',json.dumps({'name':'Beyond Illusions','short_name':'Beyond Illusions','start_url':'./','scope':'./','display':'standalone','background_color':'#081a2a','theme_color':'#081a2a','icons':[{'src':'assets/globe.svg','sizes':'any','type':'image/svg+xml','purpose':'any'}]}))

@@ -145,5 +145,26 @@
     "durationSeconds": 454.0,
     "bytes": 1362116,
     "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-western-superiority-part-i": {
+    "path": "audio/the-illusion-of-western-superiority-part-i.mp3",
+    "sourceHash": "80a60bef8700ce5fdeb400862c484c2ad3c26f9a9c48ebdfdc40b86c12949104",
+    "durationSeconds": 585.6,
+    "bytes": 1756964,
+    "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-western-superiority-part-ii": {
+    "path": "audio/the-illusion-of-western-superiority-part-ii.mp3",
+    "sourceHash": "4098e89f041ef7c064fabb12d6fab48a4c527fc2f5b4499150ff5ba4335823a3",
+    "durationSeconds": 659.4,
+    "bytes": 1978508,
+    "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-western-superiority-part-iii": {
+    "path": "audio/the-illusion-of-western-superiority-part-iii.mp3",
+    "sourceHash": "adc7f9e6d81b62db5ed1c995439d2d4c112fde56cb5715ffd88b820eb17ab95a",
+    "durationSeconds": 679.3,
+    "bytes": 2038268,
+    "engine": "flite-slt-24k-v1"
   }
 }

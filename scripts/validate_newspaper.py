@@ -3,6 +3,7 @@ from lxml import html
 from urllib.parse import urlsplit, unquote, urljoin
 import json, hashlib, copy
 from global_south import REGIONS, REGION_SLUGS, classify
+from editorial_series import series_catalog
 from lxml import etree
 from generate_audio import narration, VERSION
 from email.utils import parsedate_to_datetime
@@ -55,6 +56,27 @@ for path,region in zip(regional_paths,(None,*REGIONS)):
  assert len(d.xpath('//nav[@aria-label="Global South regions"]/a'))==4, ('Missing region navigation',path)
 sitemap=etree.parse(str(root/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()')
 assert all(SITE+p in sitemap for p in regional_paths), 'Section pages absent from sitemap'
+# Every editorial series has a dedicated landing page and ordered reading controls.
+catalog=series_catalog(posts)
+assert SITE+'series/' in sitemap, 'Series directory missing from sitemap'
+directory=html.parse(str(root/'series/index.html'))
+for group in catalog:
+ path=group['path'];parts=group['parts']
+ assert SITE+path in sitemap, ('Series page missing from sitemap',path)
+ assert '../'+path in directory.xpath('//a/@href'), ('Series directory link missing',path)
+ doc=html.parse(str(root/path/'index.html'))
+ cards=doc.xpath('//section[contains(concat(" ",normalize-space(@class)," ")," series-installments ")]//article/h3/a/@href')
+ assert [urljoin(SITE+path,x) for x in cards]==[SITE+a['page'] for a in parts], ('Series installments out of order',path)
+ for i,a in enumerate(parts):
+  page=html.parse(str(root/a['page']/'index.html'))
+  links=page.xpath('//nav[@aria-label="Series parts"]/a/@href')
+  assert links==['../../'+p['page'] for p in parts], ('Article series navigation missing',a['title'])
+  assert page.xpath('//nav[@aria-label="Series parts"]/a[@aria-current="page"]/@href')==['../../'+a['page']], ('Article active part mismatch',a['title'])
+  previous=page.xpath('//a[@data-series-direction="previous"]/@href')
+  following=page.xpath('//a[@data-series-direction="next"]/@href')
+  assert previous==(['../../'+parts[i-1]['page']] if i else []), ('Previous series part mismatch',a['title'])
+  assert following==(['../../'+parts[i+1]['page']] if i+1<len(parts) else []), ('Next series part mismatch',a['title'])
+
 home=html.parse(str(root/'index.html'))
 assert home.xpath('//*[@id="global-south"]//a[@class="gs-region-link"]/@href')==regional_paths[1:], 'Missing homepage regions'
 for p in index: assert (root/p).is_file()
@@ -68,10 +90,11 @@ for p in root.rglob('index.html'):
  d=html.parse(str(p))
  nav=d.xpath('//nav[@class="nav"]//a')
  assert len(nav)>1 and nav[1].text_content()=='Global South' and nav[1].get('href','').endswith('global-south/'), ('Global South primary navigation missing',p)
+ assert any(a.text_content()=='Series' and a.get('href','').endswith('series/') for a in nav), ('Series directory navigation missing',p)
  for h in d.xpath('//a/@href|//link/@href|//script/@src|//img/@src|//audio/@src'):
   u=urlsplit(h)
   if u.scheme or u.netloc or not u.path:continue
   t=(p.parent/unquote(u.path)).resolve()
   if t.is_dir():t=t/'index.html'
   assert t.exists(),(p,h)
-print(f'Validated {len(posts)} complete articles, narration files, Global South regional sections, search index and internal links.')
+print(f'Validated {len(posts)} complete articles, narration files, Global South regional sections, editorial series, search index and internal links.')

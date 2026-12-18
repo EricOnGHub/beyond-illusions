@@ -68,7 +68,7 @@ def render(post, existing):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--slug", help="Only render this article; default: all approved articles")
+    ap.add_argument("--slug", action="append", help="Only render specified article slug (repeat for multiple articles); default: all approved articles")
     ap.add_argument("--jobs", type=int, default=4)
     args = ap.parse_args()
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
@@ -79,7 +79,7 @@ def main():
     AUDIO.mkdir(exist_ok=True)
     posts = json.loads((ROOT / "data/substack.json").read_text())
     existing = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    selected = [p for p in posts if not args.slug or p["page"].strip("/").split("/")[-1] == args.slug]
+    selected = [p for p in posts if not args.slug or p["page"].strip("/").split("/")[-1] in args.slug]
     if not selected:
         raise SystemExit("No matching approved article")
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(args.jobs, 8))) as pool:

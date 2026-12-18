@@ -43,6 +43,10 @@ The publishing command rejects duplicates and generates a permanent article page
 
 5. Commit and push to `main` in one atomic update. Confirm both the Validate website and GitHub Pages deployment workflows succeeded. Report the article URL and any editorial adjustments or verification limitations.
 
+## Editorial series
+
+Use the same `series` name for every installment, and specify a unique integer `seriesPart` (1, 2, 3, ...). Include `seriesTotal` when the final number of installments is known, plus an optional common `seriesDescription`. Keep the submitted article title/subtitle and byline; the site renders the series page, individual part links, previous/next controls and series directory automatically. For a complete series published on one date, keep its parts in reading order in the manifest. Validate and generate narration for all new installments before deploying.
+
 ## Corrections
 
 For corrections to an existing native article, change its source HTML and manifest metadata in place, retain its URL, run `python scripts/build_newspaper.py` and `python scripts/generate_audio.py`, validate, and publish. Do not create a duplicate article. Imported articles retain their existing on-site bodies; a new Substack import requires a private export and explicit public approval.

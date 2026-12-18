@@ -23,6 +23,8 @@ Review the changed files, commit approved public content to `main`, and confirm 
 | `data/substack.json` | Authoritative manifest of all approved articles (legacy filename retained for compatibility) |
 | `articles/<slug>/index.html` | Generated full article pages and stable share URLs |
 | `global-south/` | Primary section and regional pages: Latin America, Asia, Africa |
+| `series/` | Editorial series directory and each series in reading order |
+| `scripts/editorial_series.py` | Series metadata, part ordering and duplicate validation |
 | `scripts/global_south.py` | Shared editorial classification and region validation |
 | `data/research.json`, `data/research/` | Generated full-text search index and records |
 | `index.html`, `archive/`, `intelligence/`, `facts/`, `series/`, `sitemap.xml` | Generated editorial navigation and discovery |
@@ -39,6 +41,10 @@ Review the changed files, commit approved public content to `main`, and confirm 
 Global South is the leading navigation section after Home. Its regional subsections are Latin America, Asia (including West Asia), and Africa. The homepage shows this section directly after the latest edition. The original categories (Geopolitics, Economics, etc.) remain available.
 
 For new submissions, specify `"globalSouth": true` and `"globalSouthRegions": ["Latin America", "Asia", "Africa"]` using only the regions substantially covered. Specify `false` and an empty list for unrelated articles. A truly cross-regional or conceptual article can be included in the main Global South hub without a specific region. Multi-region articles appear once on the hub and once per relevant region, and retain their original URL and topical category. Classification is editorial, not a claim that every country in a continent is a member of the Global South.
+
+## Editorial series
+
+For a series submission, add `series` (common title), `seriesPart` (positive integer), optional `seriesTotal` (planned installments), and optional `seriesDescription` (shared summary) to the metadata of each article. The renderer creates a series landing page, directory, ordered article navigation, previous/next links, homepage preview, sitemap and relevant Global South series feature. The existing series URL is preserved.
 
 ## Rebuild or import
 

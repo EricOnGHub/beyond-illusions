@@ -1,5 +1,142 @@
 [
   {
+    "title": "The Illusion of Western Superiority — Part I",
+    "description": "The Wealth Beneath the Civilization",
+    "date": "Fri, 18 Dec 2026 12:00:00 GMT",
+    "category": "Economics",
+    "link": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-western-superiority-part-i/",
+    "guid": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-western-superiority-part-i/",
+    "page": "articles/the-illusion-of-western-superiority-part-i/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-western-superiority-part-i.html",
+    "series": "The Illusion of Western Superiority",
+    "seriesPart": 1,
+    "seriesTotal": 3,
+    "seriesDescription": "A three-part examination of colonial capital accumulation, the restructuring of Global South economies, and the historical origins of contemporary development inequalities.",
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Latin America",
+      "Asia",
+      "Africa"
+    ],
+    "tags": {
+      "countries": [
+        "Netherlands",
+        "Indonesia",
+        "Democratic Republic of the Congo",
+        "Haiti",
+        "Belgium",
+        "France"
+      ],
+      "regions": [
+        "Latin America",
+        "Asia",
+        "Africa"
+      ],
+      "topics": [
+        "Colonialism",
+        "Capital accumulation",
+        "Forced labor",
+        "Resource extraction",
+        "Economic development",
+        "Global South"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    },
+    "readMinutes": 6
+  },
+  {
+    "title": "The Illusion of Western Superiority — Part II",
+    "description": "How Empire Kept the Global South from Industrializing",
+    "date": "Fri, 18 Dec 2026 12:00:00 GMT",
+    "category": "Economics",
+    "link": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-western-superiority-part-ii/",
+    "guid": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-western-superiority-part-ii/",
+    "page": "articles/the-illusion-of-western-superiority-part-ii/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-western-superiority-part-ii.html",
+    "series": "The Illusion of Western Superiority",
+    "seriesPart": 2,
+    "seriesTotal": 3,
+    "seriesDescription": "A three-part examination of colonial capital accumulation, the restructuring of Global South economies, and the historical origins of contemporary development inequalities.",
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Asia",
+      "Africa"
+    ],
+    "tags": {
+      "countries": [
+        "India",
+        "United Kingdom",
+        "Democratic Republic of the Congo"
+      ],
+      "regions": [
+        "Asia",
+        "Africa"
+      ],
+      "topics": [
+        "Colonialism",
+        "Industrialization",
+        "Trade",
+        "Economic development",
+        "Forced labor",
+        "Industrial policy",
+        "Global South"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    },
+    "readMinutes": 7
+  },
+  {
+    "title": "The Illusion of Western Superiority — Part III",
+    "description": "First Take the Wealth, Then Blame the Poor",
+    "date": "Fri, 18 Dec 2026 12:00:00 GMT",
+    "category": "Economics",
+    "link": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-western-superiority-part-iii/",
+    "guid": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-western-superiority-part-iii/",
+    "page": "articles/the-illusion-of-western-superiority-part-iii/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-western-superiority-part-iii.html",
+    "series": "The Illusion of Western Superiority",
+    "seriesPart": 3,
+    "seriesTotal": 3,
+    "seriesDescription": "A three-part examination of colonial capital accumulation, the restructuring of Global South economies, and the historical origins of contemporary development inequalities.",
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Latin America",
+      "Asia",
+      "Africa"
+    ],
+    "tags": {
+      "countries": [
+        "Ghana",
+        "Côte d’Ivoire",
+        "Democratic Republic of the Congo",
+        "India",
+        "Indonesia",
+        "Haiti"
+      ],
+      "regions": [
+        "Latin America",
+        "Asia",
+        "Africa"
+      ],
+      "topics": [
+        "Colonialism",
+        "Industrial policy",
+        "Economic development",
+        "Global inequality",
+        "Resource extraction",
+        "Global South"
+      ],
+      "industries": [],
+      "keyPlayers": []
+    },
+    "readMinutes": 7
+  },
+  {
     "title": "The Illusion of Black-on-Asian Hate",
     "description": "Two Murders, Two Narratives—and a Revealing Lesson About Race and American Media",
     "link": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-black-on-asian-hate/",
