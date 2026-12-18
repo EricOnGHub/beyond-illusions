@@ -1,5 +1,87 @@
 [
   {
+    "title": "The Illusion of Philippine Democracy",
+    "description": "When Elections Become a Competition Between Dynasties",
+    "date": "Fri, 18 Dec 2026 12:00:00 GMT",
+    "category": "Geopolitics",
+    "link": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-philippine-democracy/",
+    "guid": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-philippine-democracy/",
+    "page": "articles/the-illusion-of-philippine-democracy/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-philippine-democracy.html",
+    "tags": {
+      "countries": [
+        "Philippines"
+      ],
+      "regions": [
+        "Asia"
+      ],
+      "topics": [
+        "Democracy",
+        "Elections",
+        "Governance",
+        "Political accountability",
+        "Political dynasties",
+        "Corruption",
+        "Rule of law",
+        "Global South"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "Ferdinand Marcos Jr.",
+        "Sara Duterte",
+        "Rodrigo Duterte"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Asia"
+    ],
+    "readMinutes": 9
+  },
+  {
+    "title": "The Illusion of International Law",
+    "description": "Cuba and the Sovereignty America Reserves for Others",
+    "date": "Fri, 18 Dec 2026 12:00:00 GMT",
+    "category": "Law & Policy",
+    "link": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-international-law/",
+    "guid": "https://ericonghub.github.io/beyond-illusions/articles/the-illusion-of-international-law/",
+    "page": "articles/the-illusion-of-international-law/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-international-law.html",
+    "tags": {
+      "countries": [
+        "Cuba",
+        "United States"
+      ],
+      "regions": [
+        "Latin America"
+      ],
+      "topics": [
+        "International law",
+        "Sanctions",
+        "Sovereignty",
+        "Foreign policy",
+        "Rules-based order",
+        "Global South"
+      ],
+      "industries": [
+        "Energy"
+      ],
+      "keyPlayers": [
+        "Marco Rubio",
+        "Donald Trump",
+        "United Nations",
+        "World Health Organization"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Latin America"
+    ],
+    "readMinutes": 8
+  },
+  {
     "title": "The Illusion of Western Superiority — Part I",
     "description": "The Wealth Beneath the Civilization",
     "date": "Fri, 18 Dec 2026 12:00:00 GMT",

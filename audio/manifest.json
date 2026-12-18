@@ -166,5 +166,19 @@
     "durationSeconds": 679.3,
     "bytes": 2038268,
     "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-international-law": {
+    "path": "audio/the-illusion-of-international-law.mp3",
+    "sourceHash": "9594d199f772c07becaf369701e4fb036995afa097db0bcbfd1841c62317d1c7",
+    "durationSeconds": 777.4,
+    "bytes": 2332460,
+    "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-philippine-democracy": {
+    "path": "audio/the-illusion-of-philippine-democracy.mp3",
+    "sourceHash": "5711bd27db8f3a8ff92ea2aeac3589947b0fe16f10b902c7727bd4170daf59fa",
+    "durationSeconds": 802.3,
+    "bytes": 2407124,
+    "engine": "flite-slt-24k-v1"
   }
 }
