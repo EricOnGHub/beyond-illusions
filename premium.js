@@ -24,7 +24,135 @@ function renderSaved(){let b=$('#saved-list');if(!b)return;b.innerHTML=data.filt
 function research(){let input=$('#research-query'),out=$('#research-results');if(!input||!out)return;const words=input.value.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[],stop=new Set('what how why where does did is are the of in to a an and or for from about explain me please with'.split(' '));const terms=[...new Set(words.filter(w=>w.length>2&&!stop.has(w)))];if(!terms.length){out.textContent='Enter a specific topic or question.';return}const ranked=data.map(a=>{const title=[a.title,a.category,...aTags(a)].join(' ').toLowerCase();let score=terms.reduce((n,t)=>n+(title.includes(t)?5:0)+(searchable(a).includes(t)?1:0),0);return {a,score}}).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,5);out.innerHTML=ranked.length?ranked.map(({a})=>{const passages=(a.passages||[]).map(p=>({p,s:terms.filter(t=>p.toLowerCase().includes(t)).length})).sort((x,y)=>y.s-x.s);let p=passages[0]?.s?passages[0].p:a.description;return '<div class="answer-result"><a href="'+esc(path(a))+'">'+esc(a.title)+'</a><p>'+esc(p)+'</p><small>'+esc(date(a.date))+' · Article excerpt</small></div>'}).join(''):'<p>No archive match. Try a shorter or different question.</p>'}
 async function init(){try{const r=await fetch(base+'data/research.json');if(!r.ok)throw Error();const files=await r.json();data=await Promise.all(files.map(async f=>{const response=await fetch(base+f);if(!response.ok)throw Error();return response.json()}));if($('#archive-results')){const params=new URLSearchParams(location.search);$('#q').value=params.get('q')||'';$('#category').value=params.get('category')||'';$('#tag').innerHTML='<option value="">All editorial tags</option>'+[...new Set(data.flatMap(aTags))].sort().map(t=>'<option>'+esc(t)+'</option>').join('');$('#tag').value=params.get('tag')||'';$$('.filters input,.filters select').forEach(e=>e.addEventListener('input',renderArchive));renderArchive()}renderSaved();$('#research-form')?.addEventListener('submit',e=>{e.preventDefault();research()});}catch{let e=$('#archive-results')||$('#saved-list')||$('#research-results');if(e)e.textContent='The search index could not be loaded. Please refresh or use the homepage links.'}}
 if($('#archive-results')||$('#saved-list')||$('#research-form'))init();
-const article=$('.article-text');if(article){const id=article.dataset.page;let rec=get('recent',[]).filter(x=>x!==id);put('recent',[id,...rec].slice(0,15));const setSize=n=>{document.documentElement.style.setProperty('--scale',n);put('scale',n)};setSize(get('scale',1));$('#size-up')?.addEventListener('click',()=>setSize(Math.min(1.6,get('scale',1)+.1)));$('#size-down')?.addEventListener('click',()=>setSize(Math.max(.85,get('scale',1)-.1)));$('#print')?.addEventListener('click',()=>print());$('#share')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#share').textContent='Link copied'}}catch{}});let speech=window.speechSynthesis;let b=$('#listen');if(b){if(!speech)b.hidden=true;else b.addEventListener('click',()=>{if(speech.speaking){speech.cancel();b.textContent='Listen';return}const u=new SpeechSynthesisUtterance(article.innerText);u.lang='en-US';u.onend=()=>b.textContent='Listen';u.onerror=()=>b.textContent='Listen';speech.speak(u);b.textContent='Stop audio'})}window.addEventListener('pagehide',()=>speech?.cancel());function progress(){let total=article.offsetTop+article.offsetHeight-window.innerHeight;$('#progress').style.width=Math.min(100,Math.max(0,100*window.scrollY/Math.max(1,total)))+'%'}window.addEventListener('scroll',progress,{passive:true});progress()}
+// Portable MP3 is the primary narration path. Browser speech is an explicit fallback.
+function initArticleAudio(article) {
+  const button = $('#listen');
+  if (!button) return;
+  const slug = (article.dataset.page || '').match(/^articles\/([a-z0-9-]+)\/$/)?.[1];
+  if (!slug) { button.hidden = true; return; }
+  const url = base + 'audio/' + slug + '.mp3';
+  let panel = $('#article-audio');
+  // Also support pages cached before the player markup was introduced.
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'article-audio';
+    panel.className = 'audio-panel';
+    panel.hidden = true;
+    panel.innerHTML = '<audio id="narration" controls preload="none" playsinline aria-label="Article narration"></audio><div class="audio-actions"><a id="audio-download" download>Download MP3</a><button id="voice-fallback" class="btn" type="button">Use device voice</button></div><p id="audio-status" class="status" role="status" aria-live="polite"></p>';
+    button.closest('.article-tools').after(panel);
+  }
+  const media = $('#narration'), status = $('#audio-status'), fallback = $('#voice-fallback');
+  const download = $('#audio-download');
+  if (!media || !status || !fallback || !download) return;
+  media.src = url;
+  download.href = url;
+  button.setAttribute('aria-controls', panel.id);
+  button.setAttribute('aria-expanded', 'false');
+  const speech = window.speechSynthesis;
+  let run = 0, voiceActive = false, utterance = null, watchdog = null, mediaRequested = false;
+  const stopTimer = () => { clearTimeout(watchdog); watchdog = null; };
+  const show = () => { panel.hidden = false; button.setAttribute('aria-expanded', 'true'); };
+  const say = value => { status.textContent = value; };
+  const cancelVoice = () => {
+    run++; voiceActive = false; stopTimer(); utterance = null;
+    if (speech) speech.cancel();
+    fallback.textContent = 'Use device voice';
+  };
+  const voiceFailure = token => {
+    if (token !== run) return;
+    cancelVoice();
+    button.textContent = 'Listen';
+    say('Your device voice could not start. Try the MP3 player or open this page in Chrome or Safari.');
+  };
+  function splitSpeech(text, max = 180) {
+    const words = text.replace(/\s+/g, ' ').trim().split(' ');
+    const chunks = [];
+    let next = '';
+    for (let word of words) {
+      if (next && next.length + word.length + 1 > max) { chunks.push(next); next = ''; }
+      next += (next ? ' ' : '') + word;
+      if (next.length > 85 && /[.!?]$/.test(word)) { chunks.push(next); next = ''; }
+    }
+    if (next) chunks.push(next);
+    return chunks;
+  }
+  fallback.hidden = !speech || typeof window.SpeechSynthesisUtterance !== 'function';
+  if (!fallback.hidden) { try { speech.getVoices(); } catch {} }
+  fallback.addEventListener('click', () => {
+    show();
+    if (voiceActive) {
+      cancelVoice(); button.textContent = 'Listen'; say('Device narration stopped.'); return;
+    }
+    media.pause();
+    cancelVoice();
+    const chunks = splitSpeech(($('.article-shell h1')?.innerText || '') + '. ' + article.innerText);
+    if (!chunks.length || !speech) { say('No narration available on this device.'); return; }
+    const token = ++run;
+    voiceActive = true;
+    fallback.textContent = 'Stop device voice';
+    button.textContent = 'Stop audio';
+    say('Starting device narration…');
+    const speakNext = index => {
+      if (token !== run || !voiceActive) return;
+      if (index === chunks.length) {
+        cancelVoice(); button.textContent = 'Listen'; say('Narration finished.'); return;
+      }
+      utterance = new window.SpeechSynthesisUtterance(chunks[index]);
+      utterance.lang = 'en-US';
+      const voices = speech.getVoices();
+      const selected = voices.find(v => v.lang === 'en-US' && v.default) || voices.find(v => v.lang === 'en-US') || voices.find(v => /^en[-_]/i.test(v.lang));
+      if (selected) utterance.voice = selected;
+      utterance.onstart = () => { if (token === run) { stopTimer(); say('Playing device narration…'); } };
+      utterance.onend = () => { if (token === run) { stopTimer(); speakNext(index + 1); } };
+      utterance.onerror = () => voiceFailure(token);
+      stopTimer();
+      watchdog = setTimeout(() => voiceFailure(token), 12000);
+      try { speech.speak(utterance); } catch { voiceFailure(token); }
+    };
+    try { if (speech.paused) speech.resume(); speakNext(0); } catch { voiceFailure(token); }
+  });
+  function startMedia() {
+    show();
+    if (voiceActive) cancelVoice();
+    mediaRequested = true;
+    button.textContent = 'Loading audio…';
+    say('Loading English narration…');
+    // Call play synchronously in the click handler to satisfy mobile autoplay rules.
+    try {
+      if (media.error) media.load();
+      const playing = media.play();
+      if (playing && typeof playing.catch === 'function') playing.catch(() => {
+        if (!mediaRequested || voiceActive) return;
+        button.textContent = 'Listen';
+        say('Playback did not start. Tap the play control below, open the MP3, or try your device voice.');
+      });
+    } catch {
+      button.textContent = 'Listen';
+      say('This browser could not start playback. Try opening the MP3 or using your device voice.');
+    }
+  }
+  button.addEventListener('click', () => {
+    show();
+    if (voiceActive) {
+      cancelVoice(); button.textContent = 'Listen'; say('Narration stopped.'); return;
+    }
+    if (!media.paused && !media.ended) { media.pause(); return; }
+    startMedia();
+  });
+  media.addEventListener('play', () => { show(); mediaRequested = true; if (voiceActive) cancelVoice(); });
+  media.addEventListener('playing', () => { button.textContent = 'Pause audio'; say('Playing English narration.'); });
+  media.addEventListener('waiting', () => { if (!voiceActive && mediaRequested) say('Buffering audio…'); });
+  media.addEventListener('pause', () => { if (!voiceActive && !media.ended) { button.textContent = 'Resume audio'; say('Narration paused.'); } });
+  media.addEventListener('ended', () => { mediaRequested = false; button.textContent = 'Listen'; say('Narration finished.'); });
+  media.addEventListener('error', () => {
+    if (!mediaRequested || voiceActive) return;
+    button.textContent = 'Listen';
+    say('The audio file could not load. Check your internet connection, open the MP3, or try your device voice.');
+  });
+  window.addEventListener('pagehide', () => { media.pause(); cancelVoice(); });
+}
+
+const article=$('.article-text');if(article){const id=article.dataset.page;let rec=get('recent',[]).filter(x=>x!==id);put('recent',[id,...rec].slice(0,15));const setSize=n=>{document.documentElement.style.setProperty('--scale',n);put('scale',n)};setSize(get('scale',1));$('#size-up')?.addEventListener('click',()=>setSize(Math.min(1.6,get('scale',1)+.1)));$('#size-down')?.addEventListener('click',()=>setSize(Math.max(.85,get('scale',1)-.1)));$('#print')?.addEventListener('click',()=>print());$('#share')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#share').textContent='Link copied'}}catch{}});initArticleAudio(article);function progress(){let total=article.offsetTop+article.offsetHeight-window.innerHeight;$('#progress').style.width=Math.min(100,Math.max(0,100*window.scrollY/Math.max(1,total)))+'%'}window.addEventListener('scroll',progress,{passive:true});progress()}
 async function indicators(){if(!$('#indicator-grid'))return;const codes=[['NY.GDP.MKTP.CD','World GDP','USD',v=>'$'+(v/1e12).toFixed(1)+'T'],['FP.CPI.TOTL.ZG','Global inflation','annual %',v=>v.toFixed(1)+'%'],['NE.TRD.GNFS.ZS','Global trade','% of GDP',v=>v.toFixed(1)+'%']];await Promise.all(codes.map(async ([code,label,unit,fmt])=>{let el=document.querySelector('[data-indicator="'+code+'"]');try{let r=await fetch('https://api.worldbank.org/v2/country/WLD/indicator/'+code+'?format=json&per_page=15',{signal:AbortSignal.timeout(9000)});let j=await r.json();let row=j[1].find(x=>x.value!==null);if(!row)throw Error();el.querySelector('strong').textContent=fmt(row.value);el.querySelector('.status').textContent='World Bank · '+row.date+' · '+unit}catch{el.querySelector('.status').textContent='Data unavailable; open source below'}}))}
 indicators();
 

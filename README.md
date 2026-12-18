@@ -8,6 +8,7 @@ The Beyond Illusions chat is the editorial intake. Submit the final article titl
 
 ```sh
 python -m pip install lxml
+# Install FFmpeg with the flite filter and ffprobe for offline narration.
 python scripts/publish_article.py --metadata /tmp/article.json --body /tmp/article.html
 python scripts/validate_newspaper.py
 ```
@@ -24,15 +25,19 @@ Review the changed files, commit approved public content to `main`, and confirm 
 | `data/research.json`, `data/research/` | Generated full-text search index and records |
 | `index.html`, `archive/`, `intelligence/`, `facts/`, `series/`, `sitemap.xml` | Generated editorial navigation and discovery |
 | `dashboard/` | Independently maintained market intelligence dashboard |
-| `scripts/publish_article.py` | Register one native article and rebuild |
+| `audio/` | Public MP3 narration and audio manifest |
+| `scripts/publish_article.py` | Register one native article, rebuild and generate its narration |
+| `scripts/generate_audio.py` | Generate or refresh article MP3s locally, without an external service |
 | `scripts/build_newspaper.py` | Regenerate editorial pages from approved manifest and preserved content |
-| `scripts/validate_newspaper.py` | Check completeness and internal links |
+| `scripts/validate_newspaper.py` | Check articles, narration source hashes, search and internal links |
 | `.github/workflows/validate.yml` | Automatic validation on pushes and pull requests |
 
 ## Rebuild or import
 
-Run `python scripts/build_newspaper.py` for normal editorial rebuilds, including corrections to website-native article sources. Existing approved Substack articles reuse their preserved on-site full text.
+Run `python scripts/build_newspaper.py` and then `python scripts/generate_audio.py` for normal editorial rebuilds, including corrections to website-native article sources. Existing approved Substack articles reuse their preserved on-site full text.
 
 To import **new** previously published Substack articles, add only specifically approved public entries to the manifest, then run `python scripts/build_newspaper.py /private/path/to/export.zip`. The importer refuses unmatched or non-public posts. Never upload a private export ZIP or subscriber CSV to the public repository. The retired RSS importer and legacy `build_articles.py` are not part of the publishing process and must not be run against this manifest.
+
+The Listen button plays a hosted English MP3 using standard browser audio controls. A free, offline, computer-generated Flite voice is used; it needs no account, key or subscription. FFmpeg with the flite filter and ffprobe are required only when producing or updating audio files. A device-voice option is available as a fallback.
 
 The site has browser-local reading controls, saved articles, followed topics, recently viewed and dark mode. The source-linked search retrieves published text, not AI-generated answers. The market dashboard is maintained separately from editorial publication.

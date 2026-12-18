@@ -1,7 +1,8 @@
 from pathlib import Path
 from lxml import html
 from urllib.parse import urlsplit, unquote
-import json
+import json, hashlib
+from generate_audio import narration, VERSION
 from email.utils import parsedate_to_datetime
 root=Path(__file__).resolve().parent.parent
 posts=json.loads((root/'data/substack.json').read_text())
@@ -20,6 +21,18 @@ for a in posts:
   assert source.is_relative_to((root/'content').resolve()) and source.is_file(), ('Missing native source',a['title'])
   assert a['link']=='https://ericonghub.github.io/beyond-illusions/'+a['page'], 'Website article URL mismatch'
 
+# Every article must have a valid portable narration matching its rendered text.
+audio=json.loads((root/'audio/manifest.json').read_text())
+assert set(audio)=={a['page'].strip('/').split('/')[-1] for a in posts}, 'Narration index mismatch'
+for a in posts:
+ slug=a['page'].strip('/').split('/')[-1]
+ record=audio[slug]
+ path=root/'audio'/f'{slug}.mp3'
+ assert record['path']==f'audio/{slug}.mp3' and path.is_file(), ('Missing audio',slug)
+ assert path.stat().st_size==record['bytes'] and record['durationSeconds']>10, ('Invalid audio file',slug)
+ assert record['sourceHash']==hashlib.sha256((VERSION+'\n'+narration(a)).encode()).hexdigest(), ('Narration must be regenerated',slug)
+ doc=html.parse(str(root/a['page']/'index.html'))
+ assert doc.xpath('//audio[@id="narration"]/@src')==[f'../../audio/{slug}.mp3'], ('Missing player',slug)
 for p in index: assert (root/p).is_file()
 for a in posts:
  d=html.parse(str(root/a['page']/'index.html'))
@@ -29,10 +42,10 @@ for a in posts:
 for p in root.rglob('index.html'):
  if '.git' in p.parts:continue
  d=html.parse(str(p))
- for h in d.xpath('//a/@href|//link/@href|//script/@src|//img/@src'):
+ for h in d.xpath('//a/@href|//link/@href|//script/@src|//img/@src|//audio/@src'):
   u=urlsplit(h)
   if u.scheme or u.netloc or not u.path:continue
   t=(p.parent/unquote(u.path)).resolve()
   if t.is_dir():t=t/'index.html'
   assert t.exists(),(p,h)
-print(f'Validated {len(posts)} complete articles, search index and internal links.')
+print(f'Validated {len(posts)} complete articles, narration files, search index and internal links.')

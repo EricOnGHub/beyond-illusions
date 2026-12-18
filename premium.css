@@ -5,3 +5,6 @@
 
 /* Keep the front-page briefing concise and the lead above the fold. */
 .brief .story p{display:none}.brief .story h3{margin:5px 0 6px}.brief .story .meta{font-size:10px}.news>div:nth-child(2) .story p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.news .brief .story{padding:10px 0}@media(max-width:620px){.brief .story h3{font-size:20px}.brief .story{padding:12px 0}}
+
+/* Article narration player */
+.audio-panel{border:1px solid var(--line);background:var(--paper);padding:14px 16px;margin:-8px 0 20px;border-radius:6px}.audio-panel[hidden]{display:none}.audio-panel audio{display:block;width:100%;max-width:100%;min-height:40px}.audio-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}.audio-actions a{font-size:13px;font-weight:600;text-decoration:underline;color:var(--ink)}.audio-actions .btn{min-height:36px;padding:7px 11px}.audio-panel .status{margin:8px 0 0;min-height:1.3em}.audio-panel .audio-credit{font-size:12px;color:var(--muted);margin:0 0 8px}@media print{.audio-panel{display:none!important}}

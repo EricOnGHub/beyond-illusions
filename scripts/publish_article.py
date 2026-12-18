@@ -81,6 +81,7 @@ def main():
     (ROOT/source).write_text(body.strip() + "\n", encoding="utf-8")
     MANIFEST.write_text(json.dumps([record] + entries, ensure_ascii=False, indent=2), encoding="utf-8")
     subprocess.run([sys.executable, str(ROOT/"scripts/build_newspaper.py")], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, str(ROOT/"scripts/generate_audio.py"), "--slug", slug], cwd=ROOT, check=True)
     print(f"Prepared {BASE + page}. Review output, then run scripts/validate_newspaper.py before committing.")
 
 if __name__ == "__main__":

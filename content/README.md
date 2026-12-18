@@ -29,17 +29,18 @@ The available categories are Geopolitics, Economics, Capital Flows, Industries a
 
 ```sh
 python -m pip install lxml
+# FFmpeg with the flite filter and ffprobe must be installed.
 python scripts/publish_article.py --metadata /tmp/article.json --body /tmp/article.html
 python scripts/validate_newspaper.py
 git diff --stat
 ```
 
-The publishing command rejects duplicates and generates a permanent article page, homepage featured analysis, archive, full-text search, topic pages, related analysis, and sitemap. It updates the site-wide article manifest automatically. It does not publish to Substack or change website hosting/access.
+The publishing command rejects duplicates and generates a permanent article page, homepage featured analysis, archive, full-text search, topic pages, related analysis, sitemap, and a locally generated English MP3 narration. It updates the site-wide article manifest automatically. It does not publish to Substack or change website hosting/access.
 
-4. Inspect the new title, subtitle, byline (**By Eric Sarabia, Esq.**), article body, date, source links, and homepage position. Review the diff for unintended changes and preserve independently maintained dashboard pages. Never commit private exports, subscriber data, credentials, draft notes, or temporary input files. Only commit the intended public files.
+4. Inspect the new title, subtitle, byline (**By Eric Sarabia, Esq.**), article body, date, source links, and homepage position. Test Listen playback and verify that the MP3 is present. Review the diff for unintended changes and preserve independently maintained dashboard pages. Never commit private exports, subscriber data, credentials, draft notes, or temporary input files. Only commit the intended public files.
 
 5. Commit and push to `main` in one atomic update. Confirm both the Validate website and GitHub Pages deployment workflows succeeded. Report the article URL and any editorial adjustments or verification limitations.
 
 ## Corrections
 
-For corrections to an existing native article, change its source HTML and manifest metadata in place, retain its URL, run `python scripts/build_newspaper.py`, validate, and publish. Do not create a duplicate article. Imported articles retain their existing on-site bodies; a new Substack import requires a private export and explicit public approval.
+For corrections to an existing native article, change its source HTML and manifest metadata in place, retain its URL, run `python scripts/build_newspaper.py` and `python scripts/generate_audio.py`, validate, and publish. Do not create a duplicate article. Imported articles retain their existing on-site bodies; a new Substack import requires a private export and explicit public approval.
