@@ -90,12 +90,14 @@ data.sort(key=lambda a:parsedate_to_datetime(a['date']),reverse=True)
 series_groups=series_catalog(data)
 series_by_name={g['name']:g for g in series_groups}
 def section_nav(base,path=''):
- nav=[('','Home'),('global-south/','Global South'),('archive/?category=Geopolitics','Geopolitics'),('archive/?category=Economics','Economics'),('archive/?category=Capital%20Flows','Capital Flows'),('archive/?category=Industries','Industries'),('archive/?category=Law%20%26%20Policy','Law & Policy'),('intelligence/','Intelligence'),('dashboard/','Data'),('series/','Series'),('research/','Research'),('podcast/','Podcast')]
+ nav=[('','Home'),('global-south/','Global South'),('geopolitics/','Geopolitics'),('economics/','Economics'),('archive/?category=Capital%20Flows','Capital Flows'),('archive/?category=Industries','Industries'),('archive/?category=Law%20%26%20Policy','Law & Policy'),('intelligence/','Intelligence'),('dashboard/','Data'),('series/','Series'),('research/','Research'),('podcast/','Podcast')]
  items=[]
  for url_,label in nav:
   if url_=='global-south/':
    current=' aria-current="page"' if path==url_ else ' aria-current="location"' if path.startswith(url_) else ''
    items.append(f'<a class="primary-section" href="{E(base+url_)}"{current}>{E(label)}</a>')
+  elif url_ in ('geopolitics/','economics/') and path==url_:
+   items.append(f'<a href="{E(base+url_)}" aria-current="page">{E(label)}</a>')
   else:items.append(link(base,url_,label))
  return '<nav class="nav" aria-label="Sections"><div class="wrap">'+''.join(items)+'</div></nav>'
 def gs_path(region=None):
@@ -202,19 +204,52 @@ for group,label in groups.items():
   allpages.append(p)
  topiclinks[group]=''.join(tlinks)
 page('intelligence/','Global intelligence','Research by country, industry, institution and issue.',heading('Global intelligence','Explore the relationships between global events, institutions, economic interests and law.')+''.join(f'<section class="section"><div class="heading"><h2>{E(label)}</h2></div><div class="topic-grid">{topiclinks[group]}</div></section>' for group,label in groups.items()))
+# Permanent crawlable editorial hubs for the three primary reader interests.
+def browse_topics(tags,base):
+ available={t for a in data for t in a['tags'].get('topics',[])}
+ links=[link(base,'intelligence/topics/'+slug(t)+'/',t,'chip') for t in tags if t in available]
+ return '<section class="section"><div class="heading"><h2>Explore by topic</h2></div><div class="chips">'+''.join(links)+'</div></section>' if links else ''
+
+audience_hubs={
+ 'geopolitics/':{
+  'category':'Geopolitics',
+  'title':'Geopolitics & international affairs',
+  'description':'Independent analysis of geopolitics, international relations, democracy, sovereignty and global power, with perspectives from the Global South.',
+  'topics':['Foreign policy','Sovereignty','International law','Democracy','Governance','Sanctions','Rules-based order','Media narratives','Election interference'],
+  'related_categories':['Law & Policy']
+ },
+ 'economics/':{
+  'category':'Economics',
+  'title':'Economics & global political economy',
+  'description':'Independent economic analysis of global trade, industrial policy, development, inequality, capital flows and the political economy of the Global South.',
+  'topics':['Economic development','Industrial policy','Global inequality','Trade','Free trade','Subsidies','Currency manipulation','Capital accumulation','Resource extraction','Stock markets','Economic growth'],
+  'related_categories':['Capital Flows','Industries']
+ }
+}
+for path,hub in audience_hubs.items():
+ category=hub['category']
+ items=[a for a in data if a['category']==category]
+ relevant=[a for a in data if a['category'] in hub['related_categories'] and set(a['tags'].get('topics',[])) & set(hub['topics'])]
+ hubbody=heading(hub['title'],hub['description'])
+ hubbody+='<p>'+link('../','global-south/','Explore Global South analysis','more')+' · '+link('../','economics/' if category=='Geopolitics' else 'geopolitics/','Economics' if category=='Geopolitics' else 'Geopolitics','more')+'</p>'
+ hubbody+=browse_topics(hub['topics'],'../')
+ hubbody+='<section class="section audience-articles"><div class="heading"><h2>Latest '+E(category.lower())+' analysis</h2><span class="meta">'+str(len(items))+' articles</span></div><div class="tiles">'+''.join(card(a,'../') for a in items)+'</div></section>'
+ if relevant: hubbody+=section('Related analysis',relevant,'../','archive/')
+ page(path,hub['title'],hub['description'],hubbody)
+
 # Primary Global South editorial section
 gs_descriptions={
- 'Latin America':'Regional analysis of sovereignty, economic development, trade, political institutions and global power in Latin America and the Caribbean.',
- 'Asia':'Analysis of Asian economies, geopolitics, industrial development, trade and sovereignty, including West Asia.',
- 'Africa':'Analysis of African economies, industrial development, sovereignty, finance and the institutions shaping their future.'
+ 'Latin America':'Independent Latin America and Caribbean analysis on geopolitics, sovereignty, economic development, trade and regional political institutions.',
+ 'Asia':'Independent analysis of Asian geopolitics, economies, trade, technology, industrial policy and sovereignty, including West Asia.',
+ 'Africa':'Independent analysis of African geopolitics, economic development, industrialization, resource extraction, trade and sovereignty.'
 }
 gs_pages=[gs_path()]+[gs_path(region) for region in REGIONS]
 gs_hub_title='Global South'
-gs_hub_desc='Independent analysis of sovereignty, development, economic policy and global power across Latin America, Asia and Africa.'
-page(gs_path(),gs_hub_title,gs_hub_desc,gs_intro(gs_hub_title,gs_hub_desc,'../',None)+gs_region_cards('../')+''.join(series_preview(group,'../') for group in series_groups if all(a['globalSouth'] for a in group['parts']))+'<section class="section gs-articles"><div class="heading"><h2>All Global South analysis</h2><span class="meta">'+str(len(gs_matches()))+' articles</span></div><div class="tiles">'+''.join(gs_card(a,'../') for a in gs_matches())+'</div></section>')
+gs_hub_desc='Independent Global South analysis: geopolitics, sovereignty, economic development, trade and global power across Latin America, Asia and Africa.'
+page(gs_path(),'Global South affairs | Geopolitics and economics',gs_hub_desc,gs_intro(gs_hub_title,gs_hub_desc,'../',None)+gs_region_cards('../')+browse_topics(['Colonialism','Economic development','Sovereignty','International law','Sanctions','Industrial policy','Global inequality','Trade','Democracy'],'../')+''.join(series_preview(group,'../') for group in series_groups if all(a['globalSouth'] for a in group['parts']))+'<section class="section gs-articles"><div class="heading"><h2>All Global South analysis</h2><span class="meta">'+str(len(gs_matches()))+' articles</span></div><div class="tiles">'+''.join(gs_card(a,'../') for a in gs_matches())+'</div></section>')
 for region in REGIONS:
  items=gs_matches(region)
- page(gs_path(region),region+' | Global South',gs_descriptions[region],gs_intro(region,gs_descriptions[region],'../../',region)+'<section class="section gs-articles"><div class="heading"><h2>Latest '+E(region)+' analysis</h2><span class="meta">'+str(len(items))+' articles</span></div><div class="tiles">'+(''.join(gs_card(a,'../../') for a in items) if items else '<p>No published articles in this region yet.</p>')+'</div></section>','../../')
+ page(gs_path(region),region+' affairs | Global South',gs_descriptions[region],gs_intro(region,gs_descriptions[region],'../../',region)+'<section class="section gs-articles"><div class="heading"><h2>Latest '+E(region)+' analysis</h2><span class="meta">'+str(len(items))+' articles</span></div><div class="tiles">'+(''.join(gs_card(a,'../../') for a in items) if items else '<p>No published articles in this region yet.</p>')+'</div></section>','../../')
 
 # homepage
 lead=data[0];brief=data[3:8];capital=[a for a in data if a['category']=='Capital Flows' or set(taglist(a))&{'Currency manipulation','Payment systems','Stock markets','Capital allocation','Subsidies'}]
@@ -229,7 +264,7 @@ home+=''.join(series_preview(group,'',3) for group in series_groups)
 home+='<section class="section"><div class="heading"><h2>Intelligence & research</h2>'+link('','intelligence/','All topics →','more')+'</div><div class="topic-grid">'+''.join(f'<a class="topic" href="{p}"><strong>{t}</strong><small>{d}</small></a>' for p,t,d in [('intelligence/','Country & industry intelligence','Browse tagged research'),('dashboard/','Global data monitor','Economic indicators and source links'),('research/','Ask Beyond Illusions','Search original published analysis'),('facts/','Facts vs. Narrative','Evidence and analytical methodology'),('reading/','Your reading list','Save articles and follow topics'),('podcast/','Beyond Illusions podcast','Publication and channel updates')])+'</div></section>'
 home+=section('More from the archive',data[8:],more='archive/')
 home+='<section class="section columns"><div class="panel"><span class="kicker">Newsletter</span><h2>Understand what matters.</h2><p>Receive original analysis and follow the economic interests behind the headlines.</p><a class="btn dark" href="https://beyondillusions.substack.com/subscribe">Subscribe on Substack →</a></div><div class="panel"><span class="kicker">Our approach</span><h2>Facts. Context. Analysis.</h2><p>Define the issue, identify the governing rules, establish context and key players, examine evidence, and draw a conclusion.</p>'+link('','about/','Editorial methodology →','more')+'</div></section>'
-output('index.html',shell('Independent global affairs & economic analysis','Beyond Illusions: economic, geopolitical, legal and capital-flow analysis by Eric Sarabia, Esq.','', '',home))
+output('index.html',shell('Global South affairs, geopolitics & economics','Beyond Illusions is an independent publication by Eric Sarabia, Esq. covering Global South affairs, geopolitics, economics, international law and global capital flows.','', '',home))
 # topic-focused sections
 page('capital/','Follow the money','Capital flows, investment incentives, market structures and global economic power.',heading('Follow the money','Trace capital, ownership and economic incentives behind global events.').replace('</section>','<p><a class="btn dark" href="../dashboard/#flows">Open capital-flow dashboard</a> &nbsp; <a class="more" href="../dashboard/#markets">Explore global markets</a></p></section>')+section('Capital flows & markets',capital,'../','archive/?category=Capital%20Flows')+'<section class="section"><h2 class="section-title">Research questions</h2><ul><li>Where is capital coming from, and where is it going?</li><li>Who controls assets and investment decisions?</li><li>What policy incentives and constraints shape markets?</li><li>What are the long-term economic implications?</li></ul></section>')
 page('facts/','Facts vs. Narrative','The evidence-first methodology of Beyond Illusions.',heading('Facts vs. Narrative','Separate documented facts, claims, analysis and forecasts.')+'<section class="section"><div class="topic-grid">'+''.join(f'<div class="panel"><h3>{E(t)}</h3><p>{E(d)}</p></div>' for t,d in [('The claim','What has been asserted?'),('The evidence','What do primary sources establish?'),('Missing context','What relevant context is absent?'),('Economic interests','Who gains or loses?'),('Legal framework','Which rules and principles apply?'),('The assessment','What conclusions can the evidence support?')])+'</div></section>'+section('Explore published analyses',data[:6],'../','archive/'))
@@ -259,7 +294,7 @@ for name in STATIC_PAGES:
  updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=4', updated)
  updated=update_static_head(updated,name.removesuffix('index.html'))
  if updated!=original:p.write_text(updated,encoding='utf-8')
-paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/']+[g['path'] for g in series_groups]+gs_pages+allpages+[a['page'] for a in data]
+paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/']+list(audience_hubs)+[g['path'] for g in series_groups]+gs_pages+allpages+[a['page'] for a in data]
 date_by_path={a['page']:parsedate_to_datetime(a['date']).date().isoformat() for a in data}
 output('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(SITE+p)+'</loc>'+('<lastmod>'+date_by_path[p]+'</lastmod>' if p in date_by_path else '')+'</url>' for p in paths)+'</urlset>')
 output('robots.txt','User-agent: *\nAllow: /\nSitemap: '+SITE+'sitemap.xml\n')

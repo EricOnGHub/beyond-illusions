@@ -59,3 +59,7 @@ The site has browser-local reading controls, saved articles, followed topics, re
 ## Canonical domain and SEO
 
 `config/site.json` defines the canonical HTTPS site URL. The GitHub Pages `CNAME` retains the root domain; preserve all article paths and original Substack source links. The publisher and renderer use the same canonical setting, including structured data, share metadata, sitemap and robots.txt. The publication-wide social share card is branding only, not an article illustration. Verify Search Console ownership using the account-specific Google instructions; never invent a verification token.
+
+## Editorial audience and discovery
+
+Focus organic discovery on readers interested in Global South affairs, geopolitics and economics. Permanent landing pages at /global-south/, /geopolitics/ and /economics/ are regenerated from the approved manifest. Use relevant topics, country tags, and regional metadata; keep descriptive titles and subtitles that clearly identify the issue or place. Link readers to relevant published analysis, and keep factual claims sourced. Do not create empty keyword pages or duplicate articles. Search Console provides actual impressions, clicks and queries; use that evidence to evaluate editorial discovery rather than claiming search volume or rankings before data exists.

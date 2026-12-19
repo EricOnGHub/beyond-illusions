@@ -57,6 +57,13 @@ for path,region in zip(regional_paths,(None,*REGIONS)):
  assert len(d.xpath('//nav[@aria-label="Global South regions"]/a'))==4, ('Missing region navigation',path)
 sitemap=etree.parse(str(root/'sitemap.xml')).xpath('//*[local-name()="loc"]/text()')
 assert all(SITE+p in sitemap for p in regional_paths), 'Section pages absent from sitemap'
+# Core editorial hubs must expose every article in their category as crawlable links.
+for hub,category in [('geopolitics/','Geopolitics'),('economics/','Economics')]:
+ d=html.parse(str(root/hub/'index.html'))
+ links=d.xpath('//section[contains(concat(" ",normalize-space(@class)," ")," audience-articles ")]//article/h3/a/@href')
+ assert [urljoin(SITE+hub,x) for x in links]==[SITE+a['page'] for a in posts if a['category']==category], ('Editorial hub listing mismatch',hub)
+ assert SITE+hub in sitemap, ('Editorial hub missing from sitemap',hub)
+
 assert len(sitemap)==len(set(sitemap)), 'Duplicate sitemap URLs'
 assert all(u.startswith(SITE) for u in sitemap), 'Stale sitemap origin'
 assert (root/'robots.txt').read_text().count('Sitemap: '+SITE+'sitemap.xml')==1, 'Robots sitemap mismatch'
@@ -111,6 +118,7 @@ for p in root.rglob('index.html'):
   assert article['url']==canonical and article['headline']==post['title'] and article['datePublished']==parsedate_to_datetime(post['date']).isoformat(), ('Article schema mismatch',p)
  nav=d.xpath('//nav[@class="nav"]//a')
  assert len(nav)>1 and nav[1].text_content()=='Global South' and nav[1].get('href','').endswith('global-south/'), ('Global South primary navigation missing',p)
+ assert all(any(a.text_content()==label and a.get('href','').endswith(hub) for a in nav) for label,hub in [('Geopolitics','geopolitics/'),('Economics','economics/')]), ('Editorial hub navigation missing',p)
  assert any(a.text_content()=='Series' and a.get('href','').endswith('series/') for a in nav), ('Series directory navigation missing',p)
  for h in d.xpath('//a/@href|//link/@href|//script/@src|//img/@src|//audio/@src'):
   u=urlsplit(h)
