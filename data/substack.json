@@ -1,5 +1,51 @@
 [
   {
+    "title": "The Illusion of African Independence",
+    "description": "How Niger's Uranium Challenged France's Post-colonial Power",
+    "date": "Sat, 19 Dec 2026 12:00:00 GMT",
+    "category": "Economics",
+    "link": "https://gobeyondillusions.com/articles/the-illusion-of-african-independence/",
+    "guid": "https://gobeyondillusions.com/articles/the-illusion-of-african-independence/",
+    "page": "articles/the-illusion-of-african-independence/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-african-independence.html",
+    "tags": {
+      "countries": [
+        "Niger",
+        "France"
+      ],
+      "regions": [
+        "Africa"
+      ],
+      "topics": [
+        "Colonialism",
+        "Resource extraction",
+        "Sovereignty",
+        "Economic development",
+        "Industrialization",
+        "Industrial policy",
+        "Global inequality",
+        "Nationalization",
+        "Global South"
+      ],
+      "industries": [
+        "Energy",
+        "Mining",
+        "Nuclear energy"
+      ],
+      "keyPlayers": [
+        "Orano",
+        "SOMAIR",
+        "SOPAMIN"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Africa"
+    ],
+    "readMinutes": 6
+  },
+  {
     "title": "The Illusion of Philippine Democracy",
     "description": "When Elections Become a Competition Between Dynasties",
     "date": "Fri, 18 Dec 2026 12:00:00 GMT",

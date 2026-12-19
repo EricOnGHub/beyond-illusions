@@ -180,5 +180,12 @@
     "durationSeconds": 802.3,
     "bytes": 2407124,
     "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-african-independence": {
+    "path": "audio/the-illusion-of-african-independence.mp3",
+    "sourceHash": "5f2fa97a2d7a12db09a379eff9a15e3e7c6e056a9475295f3683c9b3cf1d0569",
+    "durationSeconds": 687.8,
+    "bytes": 2063756,
+    "engine": "flite-slt-24k-v1"
   }
 }
