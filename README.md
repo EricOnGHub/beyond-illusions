@@ -63,3 +63,7 @@ The site has browser-local reading controls, saved articles, followed topics, re
 ## Editorial audience and discovery
 
 Focus organic discovery on readers interested in Global South affairs, geopolitics and economics. Permanent landing pages at /global-south/, /geopolitics/ and /economics/ are regenerated from the approved manifest. Use relevant topics, country tags, and regional metadata; keep descriptive titles and subtitles that clearly identify the issue or place. Link readers to relevant published analysis, and keep factual claims sourced. Do not create empty keyword pages or duplicate articles. Search Console provides actual impressions, clicks and queries; use that evidence to evaluate editorial discovery rather than claiming search volume or rankings before data exists.
+
+### Optional reader features
+
+The public My reading list and Newsletter links/promotions are controlled by `features.readingList` and `features.newsletter` in `config/site.json`. Both are currently disabled. Reading-list save/follow controls are also hidden while its flag is off. Existing local reading-list data, the direct reading-list page, and the newsletter destination are retained. To restore either feature, set the corresponding flag to `true`, rebuild with `python scripts/build_newspaper.py`, validate, and publish.

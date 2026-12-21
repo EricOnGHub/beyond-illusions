@@ -2,7 +2,7 @@ from pathlib import Path
 from lxml import html
 from urllib.parse import urlsplit, unquote, urljoin
 import json, hashlib, copy
-from site_metadata import SITE, SOCIAL
+from site_metadata import CONFIG, SITE, SOCIAL
 from global_south import REGIONS, REGION_SLUGS, classify
 from editorial_series import series_catalog
 from lxml import etree
@@ -92,6 +92,12 @@ for group in catalog:
   assert following==(['../../'+parts[i+1]['page']] if i+1<len(parts) else []), ('Next series part mismatch',a['title'])
 
 home=html.parse(str(root/'index.html'))
+reading_enabled=CONFIG.get('features',{}).get('readingList',True)
+newsletter_enabled=CONFIG.get('features',{}).get('newsletter',True)
+assert bool(home.xpath('//main//a[@href="reading/"]'))==reading_enabled, 'Reading-list promotion visibility mismatch'
+assert bool(home.xpath('//main//a[@href="https://beyondillusions.substack.com/subscribe"]'))==newsletter_enabled, 'Newsletter promotion visibility mismatch'
+assert (root/'reading/index.html').is_file(), 'Reading-list route must be retained'
+assert 'body.reading-list-disabled [data-save],body.reading-list-disabled [data-follow]{display:none!important}' in (root/'premium.css').read_text(), 'Missing reader feature visibility styles'
 assert home.xpath('//*[@id="global-south"]//a[@class="gs-region-link"]/@href')==regional_paths[1:], 'Missing homepage regions'
 for p in index: assert (root/p).is_file()
 for a in posts:
@@ -116,6 +122,12 @@ for p in root.rglob('index.html'):
   post=next(a for a in posts if a['page']==rel)
   article=next(x for x in schema if x.get('@type')=='Article')
   assert article['url']==canonical and article['headline']==post['title'] and article['datePublished']==parsedate_to_datetime(post['date']).isoformat(), ('Article schema mismatch',p)
+ utility=d.xpath('//div[contains(concat(" ",normalize-space(@class)," ")," utility ")]//a')
+ assert any(a.text_content()=='My reading list' for a in utility)==reading_enabled, ('Reading-list header visibility mismatch',p)
+ assert any(a.text_content()=='Newsletter' for a in utility)==newsletter_enabled, ('Newsletter header visibility mismatch',p)
+ assert bool(d.xpath('//header//a[@href="https://beyondillusions.substack.com/subscribe"]'))==newsletter_enabled, ('Subscribe control visibility mismatch',p)
+ assert ('reading-list-disabled' in (d.xpath('//body/@class') or [''])[0].split())== (not reading_enabled), ('Reading list control visibility mismatch',p)
+ assert len(d.xpath('//header//button[@id="search-toggle"]'))==1, ('Search header control missing',p)
  nav=d.xpath('//nav[@class="nav"]//a')
  assert len(nav)>1 and nav[1].text_content()=='Global South' and nav[1].get('href','').endswith('global-south/'), ('Global South primary navigation missing',p)
  assert all(any(a.text_content()==label and a.get('href','').endswith(hub) for a in nav) for label,hub in [('Geopolitics','geopolitics/'),('Economics','economics/')]), ('Editorial hub navigation missing',p)

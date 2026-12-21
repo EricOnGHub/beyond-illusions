@@ -14,7 +14,9 @@ from lxml import html as lh
 from global_south import REGIONS, REGION_SLUGS, classify
 from editorial_series import series_catalog
 ROOT=Path(__file__).resolve().parent.parent
-from site_metadata import SITE, seo_head, update_static_head
+from site_metadata import CONFIG, SITE, seo_head, update_static_head
+READING_LIST_ENABLED=CONFIG.get("features",{}).get("readingList",True)
+NEWSLETTER_ENABLED=CONFIG.get("features",{}).get("newsletter",True)
 E=lambda v:html.escape(str(v or ''),quote=True)
 data=[classify(a) for a in json.loads((ROOT/'data/substack.json').read_text())]
 if len(sys.argv)>2:raise SystemExit('Usage: build_newspaper.py [private-export.zip]')
@@ -152,9 +154,20 @@ def article_series_footer(a,base):
  if previous:items.append('<a data-series-direction="previous" href="'+E(base+previous['page'])+'"><span class="kicker">Previous · Part '+str(previous['seriesPart'])+'</span><strong>'+E(previous['description'])+'</strong></a>')
  if following:items.append('<a data-series-direction="next" href="'+E(base+following['page'])+'"><span class="kicker">Next · Part '+str(following['seriesPart'])+'</span><strong>'+E(following['description'])+'</strong></a>')
  return '<nav class="series-traversal" aria-label="Continue the series"><div class="heading"><h2>Continue the series</h2>'+link(base,group['path'],'All installments','more')+'</div><div class="series-traversal-grid">'+''.join(items)+'</div></nav>'
+def shared_header(base,body_class=''):
+ classes=[x for x in body_class.split() if x!='reading-list-disabled']
+ if not READING_LIST_ENABLED:classes.append('reading-list-disabled')
+ body_attrs=' class="'+E(' '.join(classes))+'"' if classes else ''
+ tools=[]
+ if READING_LIST_ENABLED:tools.append(link(base,'reading/','My reading list'))
+ if NEWSLETTER_ENABLED:tools.append('<a href="https://beyondillusions.substack.com/subscribe">Newsletter</a>')
+ utility_class='utility' if tools else 'utility no-reader-tools'
+ utility_links='<div>'+' &nbsp;·&nbsp; '.join(tools)+'</div>' if tools else ''
+ subscribe='<a class="btn gold" href="https://beyondillusions.substack.com/subscribe">Subscribe</a>' if NEWSLETTER_ENABLED else ''
+ return f'''<body{body_attrs}><a class="skip" href="#main">Skip to content</a><div class="{utility_class}"><div class="wrap"><span class="edition-label">INDEPENDENT ECONOMIC & GLOBAL AFFAIRS ANALYSIS</span>{utility_links}</div></div><header class="mast"><div class="wrap mast-inner"><span class="edition-label">FACTS · CONTEXT · ANALYSIS</span><a class="mast-brand" href="{base or './'}"><img src="{base}assets/globe.svg" alt=""><span class="wordmark">Beyond Illusions</span></a><div class="mast-tools"><button class="icon" id="search-toggle" aria-expanded="false" aria-controls="site-search">Search</button>{subscribe}</div></div><p class="tagline">Decoding the World—One Event at a Time</p></header>'''
 def shell(title,desc,path,base,content,article=None):
- head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}">{seo_head(title,desc,path,article)}<link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=4"><script defer src="{base}premium.js?v=2"></script></head>'''
- header=f'''<body><a class="skip" href="#main">Skip to content</a><div class="utility"><div class="wrap"><span class="edition-label">INDEPENDENT ECONOMIC & GLOBAL AFFAIRS ANALYSIS</span><div>{link(base,'reading/','My reading list')} &nbsp;·&nbsp; <a href="https://beyondillusions.substack.com/subscribe">Newsletter</a></div></div></div><header class="mast"><div class="wrap mast-inner"><span class="edition-label">FACTS · CONTEXT · ANALYSIS</span><a class="mast-brand" href="{base or './'}"><img src="{base}assets/globe.svg" alt=""><span class="wordmark">Beyond Illusions</span></a><div class="mast-tools"><button class="icon" id="search-toggle" aria-expanded="false" aria-controls="site-search">Search</button><a class="btn gold" href="https://beyondillusions.substack.com/subscribe">Subscribe</a></div></div><p class="tagline">Decoding the World—One Event at a Time</p></header>{section_nav(base,path)}<div class="searchbar" id="site-search" hidden><form class="wrap" action="{base}archive/"><label for="global-q">Search articles</label><input id="global-q" name="q" type="search" placeholder="Countries, industries, people, topics…"><button class="btn dark">Search</button></form></div>'''
+ head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}">{seo_head(title,desc,path,article)}<link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=5"><script defer src="{base}premium.js?v=2"></script></head>'''
+ header=shared_header(base)+f'''{section_nav(base,path)}<div class="searchbar" id="site-search" hidden><form class="wrap" action="{base}archive/"><label for="global-q">Search articles</label><input id="global-q" name="q" type="search" placeholder="Countries, industries, people, topics…"><button class="btn dark">Search</button></form></div>'''
  footer=f'''<footer class="foot"><div class="wrap"><div><strong>Beyond Illusions</strong><p>Independent analysis by Eric Sarabia, Esq.</p></div><div>{link(base,'about/','About & editorial standards')}{link(base,'research/','Research library')}{link(base,'sitemap.xml','Sitemap')}<a href="https://beyondillusions.substack.com/">Substack</a><p><button class="icon" id="theme">Dark mode</button></p></div></div></footer></body></html>'''
  return head+header+f'<main id="main" class="wrap">{content}</main>'+footer
 def page(path,title,desc,body,base='../'):
@@ -261,9 +274,10 @@ home+=gs_hub_preview()
 home+='<section class="feature-band"><div><span class="kicker">Capital flows</span><h2>Follow the money.</h2><p>Explore investment, market incentives, ownership and the forces shaping economic power.</p>'+link('','capital/','Explore capital intelligence →','btn gold')+'<p><a class="more" href="dashboard/#flows">Open the capital-flow dashboard</a></p></div><div>'+''.join(card(a) for a in capital[:2])+'</div></section>'
 home+=section('Global spotlight',globalspot[:3],more='intelligence/')
 home+=''.join(series_preview(group,'',3) for group in series_groups)
-home+='<section class="section"><div class="heading"><h2>Intelligence & research</h2>'+link('','intelligence/','All topics →','more')+'</div><div class="topic-grid">'+''.join(f'<a class="topic" href="{p}"><strong>{t}</strong><small>{d}</small></a>' for p,t,d in [('intelligence/','Country & industry intelligence','Browse tagged research'),('dashboard/','Global data monitor','Economic indicators and source links'),('research/','Ask Beyond Illusions','Search original published analysis'),('facts/','Facts vs. Narrative','Evidence and analytical methodology'),('reading/','Your reading list','Save articles and follow topics'),('podcast/','Beyond Illusions podcast','Publication and channel updates')])+'</div></section>'
+home+='<section class="section"><div class="heading"><h2>Intelligence & research</h2>'+link('','intelligence/','All topics →','more')+'</div><div class="topic-grid">'+''.join(f'<a class="topic" href="{p}"><strong>{t}</strong><small>{d}</small></a>' for p,t,d in [('intelligence/','Country & industry intelligence','Browse tagged research'),('dashboard/','Global data monitor','Economic indicators and source links'),('research/','Ask Beyond Illusions','Search original published analysis'),('facts/','Facts vs. Narrative','Evidence and analytical methodology'),('reading/','Your reading list','Save articles and follow topics'),('podcast/','Beyond Illusions podcast','Publication and channel updates')] if p!='reading/' or READING_LIST_ENABLED)+'</div></section>'
 home+=section('More from the archive',data[8:],more='archive/')
-home+='<section class="section columns"><div class="panel"><span class="kicker">Newsletter</span><h2>Understand what matters.</h2><p>Receive original analysis and follow the economic interests behind the headlines.</p><a class="btn dark" href="https://beyondillusions.substack.com/subscribe">Subscribe on Substack →</a></div><div class="panel"><span class="kicker">Our approach</span><h2>Facts. Context. Analysis.</h2><p>Define the issue, identify the governing rules, establish context and key players, examine evidence, and draw a conclusion.</p>'+link('','about/','Editorial methodology →','more')+'</div></section>'
+newsletter_panel='<div class="panel"><span class="kicker">Newsletter</span><h2>Understand what matters.</h2><p>Receive original analysis and follow the economic interests behind the headlines.</p><a class="btn dark" href="https://beyondillusions.substack.com/subscribe">Subscribe on Substack →</a></div>'
+home+='<section class="section'+(' columns' if NEWSLETTER_ENABLED else '')+'">'+(newsletter_panel if NEWSLETTER_ENABLED else '')+'<div class="panel"><span class="kicker">Our approach</span><h2>Facts. Context. Analysis.</h2><p>Define the issue, identify the governing rules, establish context and key players, examine evidence, and draw a conclusion.</p>'+link('','about/','Editorial methodology →','more')+'</div></section>'
 output('index.html',shell('Global South affairs, geopolitics & economics','Beyond Illusions is an independent publication by Eric Sarabia, Esq. covering Global South affairs, geopolitics, economics, international law and global capital flows.','', '',home))
 # topic-focused sections
 page('capital/','Follow the money','Capital flows, investment incentives, market structures and global economic power.',heading('Follow the money','Trace capital, ownership and economic incentives behind global events.').replace('</section>','<p><a class="btn dark" href="../dashboard/#flows">Open capital-flow dashboard</a> &nbsp; <a class="more" href="../dashboard/#markets">Explore global markets</a></p></section>')+section('Capital flows & markets',capital,'../','archive/?category=Capital%20Flows')+'<section class="section"><h2 class="section-title">Research questions</h2><ul><li>Where is capital coming from, and where is it going?</li><li>Who controls assets and investment decisions?</li><li>What policy incentives and constraints shape markets?</li><li>What are the long-term economic implications?</li></ul></section>')
@@ -289,9 +303,11 @@ for name in STATIC_PAGES:
  p=ROOT/name
  original=p.read_text(encoding='utf-8')
  base='../'
- updated,n=re.subn(r'<nav class="nav" aria-label="Sections">.*?</nav>',lambda _:section_nav(base,name.removesuffix('index.html')),original,count=1,flags=re.S)
+ updated,n=re.subn(r'<body(?: class="([^"]*)")?>.*?</header>',lambda m:shared_header(base,m.group(1) or ''),original,count=1,flags=re.S)
+ if n!=1:raise ValueError('Missing shared header on '+name)
+ updated,n=re.subn(r'<nav class="nav" aria-label="Sections">.*?</nav>',lambda _:section_nav(base,name.removesuffix('index.html')),updated,count=1,flags=re.S)
  if n!=1:raise ValueError('Missing shared nav on '+name)
- updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=4', updated)
+ updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=5', updated)
  updated=update_static_head(updated,name.removesuffix('index.html'))
  if updated!=original:p.write_text(updated,encoding='utf-8')
 paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/']+list(audience_hubs)+[g['path'] for g in series_groups]+gs_pages+allpages+[a['page'] for a in data]

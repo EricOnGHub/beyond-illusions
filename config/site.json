@@ -4,5 +4,9 @@
   "substackUrl": "https://beyondillusions.substack.com",
   "youtubeUrl": "",
   "spotifyUrl": "",
-  "siteUrl": "https://gobeyondillusions.com/"
+  "siteUrl": "https://gobeyondillusions.com/",
+  "features": {
+    "readingList": false,
+    "newsletter": false
+  }
 }
