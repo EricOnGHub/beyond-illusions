@@ -1,5 +1,50 @@
 [
   {
+    "title": "The Illusion of International Sanctions",
+    "description": "When Western Domestic Law Is Presented as International Law",
+    "date": "Tue, 22 Dec 2026 12:00:00 GMT",
+    "category": "Law & Policy",
+    "link": "https://gobeyondillusions.com/articles/the-illusion-of-international-sanctions/",
+    "guid": "https://gobeyondillusions.com/articles/the-illusion-of-international-sanctions/",
+    "page": "articles/the-illusion-of-international-sanctions/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-international-sanctions.html",
+    "tags": {
+      "countries": [
+        "Russia",
+        "India",
+        "United States",
+        "Ukraine"
+      ],
+      "regions": [
+        "Asia",
+        "Europe"
+      ],
+      "topics": [
+        "Sanctions",
+        "International law",
+        "Sovereignty",
+        "Media narratives",
+        "Global South"
+      ],
+      "industries": [
+        "Energy",
+        "Finance"
+      ],
+      "keyPlayers": [
+        "United Nations",
+        "European Union",
+        "G7",
+        "Subrahmanyam Jaishankar"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Asia"
+    ],
+    "readMinutes": 7
+  },
+  {
     "title": "The Illusion of African Independence",
     "description": "How Niger's Uranium Challenged France's Post-colonial Power",
     "date": "Sat, 19 Dec 2026 12:00:00 GMT",

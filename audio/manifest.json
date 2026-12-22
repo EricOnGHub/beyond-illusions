@@ -187,5 +187,12 @@
     "durationSeconds": 687.8,
     "bytes": 2063756,
     "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-international-sanctions": {
+    "path": "audio/the-illusion-of-international-sanctions.mp3",
+    "sourceHash": "7f8db77ca982135410bade9130b2a2b9e30ac465897555f4bb2c3c33138425f6",
+    "durationSeconds": 668.5,
+    "bytes": 2005868,
+    "engine": "flite-slt-24k-v1"
   }
 }
