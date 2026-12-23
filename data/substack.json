@@ -37,7 +37,10 @@
     "globalSouthRegions": [
       "Asia"
     ],
-    "readMinutes": 6
+    "readMinutes": 6,
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 7,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy."
   },
   {
     "title": "The Illusion of International Sanctions",
@@ -474,7 +477,10 @@
       "Latin America",
       "Asia"
     ],
-    "globalSouth": true
+    "globalSouth": true,
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 6,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy."
   },
   {
     "title": "The Illusion of Evidence: Manufacturing the Next Enemy",
@@ -535,7 +541,10 @@
     "globalSouthRegions": [
       "Asia"
     ],
-    "globalSouth": true
+    "globalSouth": true,
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 5,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy."
   },
   {
     "title": "The Hyprocrisy of the Diesel Crisis: Blaming Ukraine for the Price of a War with Iran",
@@ -631,7 +640,10 @@
     "globalSouthRegions": [
       "Africa"
     ],
-    "globalSouth": true
+    "globalSouth": true,
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 4,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy."
   },
   {
     "title": "EVERY ACCUSATION IS AN ADMISSION SERIES Part Five: The “Law and Order” Accusation",
@@ -868,7 +880,10 @@
     "globalSouthRegions": [
       "Latin America"
     ],
-    "globalSouth": true
+    "globalSouth": true,
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 3,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy."
   },
   {
     "title": "The Illusion That a Rising Stock Market Means a Healthy Economy",
@@ -927,7 +942,10 @@
     "globalSouthRegions": [
       "Asia"
     ],
-    "globalSouth": true
+    "globalSouth": true,
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 2,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy."
   },
   {
     "title": "Elections Do Not Equal Democracy",
@@ -984,6 +1002,9 @@
     "globalSouthRegions": [
       "Asia"
     ],
-    "globalSouth": true
+    "globalSouth": true,
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 1,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy."
   }
 ]
