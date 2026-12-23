@@ -37,7 +37,7 @@ python scripts/validate_newspaper.py
 git diff --stat
 ```
 
-The publishing command rejects duplicates and generates a permanent article page, homepage featured analysis, archive, full-text search, topic pages, related analysis, sitemap, and a locally generated English MP3 narration. It updates the site-wide article manifest automatically. It does not publish to Substack or change website hosting/access.
+The publishing command rejects duplicates and generates a permanent article page, homepage featured analysis, archive, full-text search, topic pages, related analysis, sitemap, and a locally generated English MP3 narration. It updates the site-wide article manifest automatically. It does not publish to Substack or change website hosting/access. When an article is being published before its narration is available, pass `--text-only` to mark its audio as pending and omit the Listen control. To add narration later, install the matching MP3 and its manifest record, remove `audioPending` from that article’s metadata, rebuild, and validate before publishing.
 
 4. Inspect the new title, subtitle, byline (**By Eric Sarabia, Esq.**), article body, date, source links, and homepage position. Test Listen playback and verify that the MP3 is present. Review the diff for unintended changes and preserve independently maintained dashboard pages. Never commit private exports, subscriber data, credentials, draft notes, or temporary input files. Only commit the intended public files.
 

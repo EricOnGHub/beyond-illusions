@@ -31,6 +31,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--metadata", required=True, type=Path)
     ap.add_argument("--body", required=True, type=Path)
+    ap.add_argument("--text-only", action="store_true", help="Publish without a pre-rendered audio track")
     args = ap.parse_args()
 
     m = json.loads(args.metadata.read_text(encoding="utf-8"))
@@ -79,6 +80,8 @@ def main():
         "category": category, "link": BASE + page, "guid": BASE + page,
         "page": page, "source": "website", "sourceFile": source, "tags": tags
     }
+    if args.text_only:
+        record["audioPending"] = True
     if "globalSouth" in m:
         record["globalSouth"] = m["globalSouth"]
     if "globalSouthRegions" in m:
@@ -92,7 +95,8 @@ def main():
     (ROOT/source).write_text(body.strip() + "\n", encoding="utf-8")
     MANIFEST.write_text(json.dumps([record] + entries, ensure_ascii=False, indent=2), encoding="utf-8")
     subprocess.run([sys.executable, str(ROOT/"scripts/build_newspaper.py")], cwd=ROOT, check=True)
-    subprocess.run([sys.executable, str(ROOT/"scripts/generate_audio.py"), "--slug", slug], cwd=ROOT, check=True)
+    if not args.text_only:
+        subprocess.run([sys.executable, str(ROOT/"scripts/generate_audio.py"), "--slug", slug], cwd=ROOT, check=True)
     print(f"Prepared {BASE + page}. Review output, then run scripts/validate_newspaper.py before committing.")
 
 if __name__ == "__main__":

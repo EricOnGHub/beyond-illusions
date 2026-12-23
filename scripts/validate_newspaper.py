@@ -25,11 +25,16 @@ for a in posts:
   assert source.is_relative_to((root/'content').resolve()) and source.is_file(), ('Missing native source',a['title'])
   assert a['link']==SITE+a['page'], 'Website article URL mismatch'
 
-# Every article must have a valid portable narration matching its rendered text.
+# Every article not explicitly pending audio must have a valid portable narration matching its rendered text.
 audio=json.loads((root/'audio/manifest.json').read_text())
-assert set(audio)=={a['page'].strip('/').split('/')[-1] for a in posts}, 'Narration index mismatch'
+assert set(audio)=={a['page'].strip('/').split('/')[-1] for a in posts if not a.get('audioPending')}, 'Narration index mismatch'
 for a in posts:
  slug=a['page'].strip('/').split('/')[-1]
+ if a.get('audioPending'):
+  assert a.get('audioPending') is True and a.get('source')=='website', ('Invalid audio pending flag',slug)
+  doc=html.parse(str(root/a['page']/'index.html'))
+  assert not doc.xpath('//audio[@id="narration"]|//*[@id="listen"]'), ('Missing-audio controls must be hidden',slug)
+  continue
  record=audio[slug]
  path=root/'audio'/f'{slug}.mp3'
  assert record['path']==f'audio/{slug}.mp3' and path.is_file(), ('Missing audio',slug)
