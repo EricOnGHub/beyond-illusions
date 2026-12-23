@@ -75,6 +75,18 @@ assert (root/'robots.txt').read_text().count('Sitemap: '+SITE+'sitemap.xml')==1,
 assert (root/'CNAME').read_text().strip()==urlsplit(SITE).hostname, 'CNAME mismatch'
 assert (root/'assets/social-card.png').is_file(), 'Missing brand share image'
 
+# Map coverage must match the current country taxonomy, and the directory remains available for all tags.
+world=json.loads((root/'data/world-map.json').read_text())
+countries=sorted({t for a in posts for t in a['tags'].get('countries',[])})
+map_expected={t for f in world['countries'] for t in [next((v for v in [f['name'],*f.get('aliases',[])] if v in countries),None)] if t}
+intel=html.parse(str(root/'intelligence/index.html'))
+links=intel.xpath('//svg[contains(@class,"country-map")]//a[@data-country-tag]')
+assert {a.get('data-country-tag') for a in links}==map_expected and len(links)==len(map_expected), 'Country coverage map mismatch'
+for a in links:
+ tag=a.get('data-country-tag')
+ assert a.get('aria-label') and a.get('href').startswith('../intelligence/countries/'), ('Inaccessible map link',tag)
+ assert (root/'intelligence'/a.get('href')/'index.html').resolve().is_file(), ('Broken country map link',tag)
+assert {x.text_content() for x in intel.xpath('//details[contains(@class,"country-directory")]//a/strong')}==set(countries), 'Country directory mismatch'
 # Every editorial series has a dedicated landing page and ordered reading controls.
 catalog=series_catalog(posts)
 assert SITE+'series/' in sitemap, 'Series directory missing from sitemap'
@@ -118,7 +130,7 @@ for p in root.rglob('index.html'):
  assert d.xpath('//link[@rel="canonical"]/@href')==[canonical], ('Canonical URL mismatch',p)
  assert d.xpath('//meta[@property="og:url"]/@content')==[canonical], ('Social URL mismatch',p)
  assert d.xpath('//meta[@property="og:image"]/@content')==[SOCIAL], ('Social image mismatch',p)
- assert len(d.xpath('//title/text()'))==1 and len(d.xpath('//meta[@name="description"]/@content'))==1, ('Missing or duplicate metadata',p)
+ assert len(d.xpath('/html/head/title/text()'))==1 and len(d.xpath('//meta[@name="description"]/@content'))==1, ('Missing or duplicate metadata',p)
  assert d.xpath('//meta[@name="viewport"]'), ('Missing mobile viewport',p)
  assert canonical in sitemap, ('Page missing from sitemap',p)
  schema=json.loads(d.xpath('//script[@type="application/ld+json"]/text()')[0])['@graph']

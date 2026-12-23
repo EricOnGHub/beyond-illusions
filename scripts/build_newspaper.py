@@ -166,7 +166,7 @@ def shared_header(base,body_class=''):
  subscribe='<a class="btn gold" href="https://beyondillusions.substack.com/subscribe">Subscribe</a>' if NEWSLETTER_ENABLED else ''
  return f'''<body{body_attrs}><a class="skip" href="#main">Skip to content</a><div class="{utility_class}"><div class="wrap"><span class="edition-label">INDEPENDENT ECONOMIC & GLOBAL AFFAIRS ANALYSIS</span>{utility_links}</div></div><header class="mast"><div class="wrap mast-inner"><span class="edition-label">FACTS · CONTEXT · ANALYSIS</span><a class="mast-brand" href="{base or './'}"><img src="{base}assets/globe.svg" alt=""><span class="wordmark">Beyond Illusions</span></a><div class="mast-tools"><button class="icon" id="search-toggle" aria-expanded="false" aria-controls="site-search">Search</button>{subscribe}</div></div><p class="tagline">Decoding the World—One Event at a Time</p></header>'''
 def shell(title,desc,path,base,content,article=None):
- head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}">{seo_head(title,desc,path,article)}<link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v=5"><script defer src="{base}premium.js?v=2"></script></head>'''
+ head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}">{seo_head(title,desc,path,article)}<link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="stylesheet" href="{base}premium.css?v={6 if path=="intelligence/" else 5}"><script defer src="{base}premium.js?v=2"></script></head>'''
  header=shared_header(base)+f'''{section_nav(base,path)}<div class="searchbar" id="site-search" hidden><form class="wrap" action="{base}archive/"><label for="global-q">Search articles</label><input id="global-q" name="q" type="search" placeholder="Countries, industries, people, topics…"><button class="btn dark">Search</button></form></div>'''
  footer=f'''<footer class="foot"><div class="wrap"><div><strong>Beyond Illusions</strong><p>Independent analysis by Eric Sarabia, Esq.</p></div><div>{link(base,'about/','About & editorial standards')}{link(base,'research/','Research library')}{link(base,'sitemap.xml','Sitemap')}<a href="https://beyondillusions.substack.com/">Substack</a><p><button class="icon" id="theme">Dark mode</button></p></div></div></footer></body></html>'''
  return head+header+f'<main id="main" class="wrap">{content}</main>'+footer
@@ -218,7 +218,26 @@ for group,label in groups.items():
   page(p,t+' intelligence',f'Beyond Illusions analysis tagged {t}.',heading(t,label)+f'<p><button class="btn" data-follow="{E(t)}">Follow topic</button></p>'+section('Related analysis',matching,'../../../','archive/?tag='+q(t)),'../../../')
   allpages.append(p)
  topiclinks[group]=''.join(tlinks)
-page('intelligence/','Global intelligence','Research by country, industry, institution and issue.',heading('Global intelligence','Explore the relationships between global events, institutions, economic interests and law.')+''.join(f'<section class="section"><div class="heading"><h2>{E(label)}</h2></div><div class="topic-grid">{topiclinks[group]}</div></section>' for group,label in groups.items()))
+# Country map: source geometry is vendored locally, while coverage is derived from the article manifest.
+def country_map():
+ world=json.loads((ROOT/'data/world-map.json').read_text())
+ counts={t:sum(t in a['tags'].get('countries',[]) for a in data) for t in sorted({t for a in data for t in a['tags'].get('countries',[])})}
+ uncovered=[];covered=[];matched=set()
+ for f in world['countries']:
+  candidates=[f['name'],*f.get('aliases',[])]
+  tag=next((t for t in candidates if t in counts),None)
+  shape=f'<path d="{E(f["path"])}" fill-rule="evenodd"/>'
+  if tag is None:
+   uncovered.append(f'<g class="map-uncovered"><title>{E(f["name"])} — no tagged articles yet</title>{shape}</g>')
+   continue
+  matched.add(tag);n=counts[tag];label=f'{tag} — {n} '+('article' if n==1 else 'articles')
+  marker=''
+  if f['code'] in {'BEL','NLD','HTI','CUB'}:
+   x,y=f['point'];marker=f'<circle class="map-marker" cx="{x}" cy="{y}" r="4"/>'
+  covered.append(f'<a class="map-covered" data-country-tag="{E(tag)}" href="../intelligence/countries/{slug(tag)}/" aria-label="{E(label)}"><title>{E(label)}</title>{shape}{marker}</a>')
+ total_articles=sum(bool(a['tags'].get('countries')) for a in data)
+ return f"""<section class="section country-explorer" id="countries"><div class="heading"><h2>Country intelligence</h2><span class="meta">{len(counts)} countries · {total_articles} country-tagged articles</span></div><p class="map-instruction">Select a highlighted country to explore its published analysis.</p><div class="map-frame"><svg class="country-map" viewBox="{E(world['viewBox'])}" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive world map of Beyond Illusions country coverage"><title>Country coverage</title><desc>Gold countries link to their articles. Gray countries have no tagged coverage yet. The country directory below offers an accessible list.</desc>{''.join(uncovered)}{''.join(covered)}</svg></div><div class="map-key"><span><i class="map-key-covered"></i> Published analysis</span><span><i class="map-key-uncovered"></i> No tagged coverage yet</span><span class="map-attribution">Map: <a href="{E(world['sourceUrl'])}">Natural Earth</a> · boundaries are for orientation</span></div><details class="country-directory"><summary>Browse countries by name</summary><div class="topic-grid">{topiclinks['countries']}</div></details></section>"""
+page('intelligence/','Global intelligence','Research by country, industry, institution and issue.',heading('Global intelligence','Explore the relationships between global events, institutions, economic interests and law.')+country_map()+''.join(f'<section class="section" id="{group}"><div class="heading"><h2>{E(label)}</h2></div><div class="topic-grid">{topiclinks[group]}</div></section>' for group,label in groups.items() if group!='countries'))
 # Permanent crawlable editorial hubs for the three primary reader interests.
 def browse_topics(tags,base):
  available={t for a in data for t in a['tags'].get('topics',[])}
