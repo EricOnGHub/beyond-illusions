@@ -87,6 +87,28 @@ for a in links:
  assert a.get('aria-label') and a.get('href').startswith('../intelligence/countries/'), ('Inaccessible map link',tag)
  assert (root/'intelligence'/a.get('href')/'index.html').resolve().is_file(), ('Broken country map link',tag)
 assert {x.text_content() for x in intel.xpath('//details[contains(@class,"country-directory")]//a/strong')}==set(countries), 'Country directory mismatch'
+# Reviewed country profile pages must retain the country article collection and sourced numerical data.
+from country_profiles import PROFILE_DATA, SNAPSHOT, METRICS, HEADLINE, metric_entry
+assert set(PROFILE_DATA).issubset(set(countries)), 'Unknown country profile tags'
+assert set(SNAPSHOT['countries'])=={p['code'] for p in PROFILE_DATA.values()}, 'Country indicator cache mismatch'
+assert set(SNAPSHOT['indicators'])==set(METRICS), 'Missing indicator series'
+for tag,profile in PROFILE_DATA.items():
+ map_link=next((a for a in links if a.get('data-country-tag')==tag),None)
+ if map_link is None:
+  map_link=next(a for a in intel.xpath('//details[contains(@class,"country-directory")]//a') if a.xpath('string(strong)')==tag)
+ profile_path=(root/'intelligence'/map_link.get('href')/'index.html').resolve()
+ page_doc=html.parse(str(profile_path))
+ assert page_doc.xpath('//h1/text()')==[tag], ('Country profile title mismatch',tag)
+ cards=page_doc.xpath('//a[contains(@class,"country-metric")]')
+ assert len(cards)==len(HEADLINE), ('Headline indicators missing',tag)
+ code=profile['code']; iso2=SNAPSHOT['countries'][code]['iso2']
+ for a,metric in zip(cards,HEADLINE):
+  label,value,year,unit,source=metric_entry(code,iso2,metric)
+  assert a.xpath('string(strong)')==value and year in a.text_content() and a.get('href')==source, ('Profile indicator data mismatch',tag,metric)
+ assert len(page_doc.xpath('//table[contains(@class,"profile-table") and not(contains(@class,"profile-history"))]//tbody/tr'))==len(METRICS)-len(HEADLINE), ('Missing profile indicators',tag)
+ assert len(page_doc.xpath('//div[contains(@class,"profile-note") and not(contains(@class,"profile-notes"))]'))==3, ('Missing profile context',tag)
+ related=page_doc.xpath('//*[@id="country-articles"]//article/h3/a/@href')
+ assert related==['../../../'+a['page'] for a in posts if tag in a['tags'].get('countries',[])], ('Missing related country articles',tag)
 # Every editorial series has a dedicated landing page and ordered reading controls.
 catalog=series_catalog(posts)
 assert SITE+'series/' in sitemap, 'Series directory missing from sitemap'

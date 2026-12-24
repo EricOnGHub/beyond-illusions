@@ -67,3 +67,7 @@ Focus organic discovery on readers interested in Global South affairs, geopoliti
 ### Optional reader features
 
 The public My reading list and Newsletter links/promotions are controlled by `features.readingList` and `features.newsletter` in `config/site.json`. Both are currently disabled. Reading-list save/follow controls are also hidden while its flag is off. Existing local reading-list data, the direct reading-list page, and the newsletter destination are retained. To restore either feature, set the corresponding flag to `true`, rebuild with `python scripts/build_newspaper.py`, validate, and publish.
+
+## Country intelligence profiles
+
+The Intelligence map links to the country pages generated from article country tags. Reviewed profile context is in `data/country-profiles.json`; the dated annual indicator cache is in `data/country-indicators.json` (World Bank WDI). Missing indicator values remain missing; the individual source links identify observations, units and years. To fetch a fresh snapshot and regenerate profiles, run `python scripts/refresh_country_indicators.py`, then `python scripts/build_newspaper.py` and `python scripts/validate_newspaper.py`. Review the data and editorial notes before committing. A normal article build uses the existing cache and does not require an external API call.
