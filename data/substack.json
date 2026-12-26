@@ -1,5 +1,60 @@
 [
   {
+    "title": "The Illusion of Free Markets — Part VIII",
+    "description": "The Asian Economic Miracle Was No Miracle",
+    "date": "Sat, 26 Dec 2026 12:00:00 GMT",
+    "category": "Economics",
+    "link": "https://gobeyondillusions.com/articles/the-asian-economic-miracle-was-no-miracle/",
+    "guid": "https://gobeyondillusions.com/articles/the-asian-economic-miracle-was-no-miracle/",
+    "page": "articles/the-asian-economic-miracle-was-no-miracle/",
+    "source": "website",
+    "sourceFile": "content/the-asian-economic-miracle-was-no-miracle.html",
+    "tags": {
+      "countries": [
+        "Japan",
+        "South Korea",
+        "Taiwan",
+        "Singapore",
+        "China",
+        "United States"
+      ],
+      "regions": [
+        "Asia"
+      ],
+      "topics": [
+        "Free markets",
+        "Industrial policy",
+        "Economic development",
+        "Capital allocation",
+        "Government intervention",
+        "Subsidies",
+        "Competition",
+        "Global South"
+      ],
+      "industries": [
+        "Manufacturing",
+        "Semiconductors",
+        "Automotive",
+        "Steel"
+      ],
+      "keyPlayers": [
+        "Industrial Technology Research Institute",
+        "TSMC",
+        "POSCO",
+        "International Monetary Fund"
+      ]
+    },
+    "audioPending": true,
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Asia"
+    ],
+    "series": "The Illusion of Free Markets",
+    "seriesPart": 8,
+    "seriesDescription": "An ongoing editorial series examining the gap between free-market rhetoric and economic reality, tracing how government policy, industrial subsidies, trade barriers and financial power shape competition and the allocation of capital across the global economy.",
+    "readMinutes": 7
+  },
+  {
     "title": "The Illusion of Development Finance",
     "description": "When New Loans Pay Old Debts",
     "date": "Fri, 25 Dec 2026 12:00:00 GMT",
