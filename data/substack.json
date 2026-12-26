@@ -1,5 +1,45 @@
 [
   {
+    "title": "The Illusion of Development Finance",
+    "description": "When New Loans Pay Old Debts",
+    "date": "Fri, 25 Dec 2026 12:00:00 GMT",
+    "category": "Capital Flows",
+    "link": "https://gobeyondillusions.com/articles/the-illusion-of-development-finance/",
+    "guid": "https://gobeyondillusions.com/articles/the-illusion-of-development-finance/",
+    "page": "articles/the-illusion-of-development-finance/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-development-finance.html",
+    "tags": {
+      "countries": [
+        "Kenya",
+        "China"
+      ],
+      "regions": [
+        "Africa"
+      ],
+      "topics": [
+        "Development",
+        "Capital allocation",
+        "Global inequality",
+        "Debt",
+        "Development finance",
+        "Global South"
+      ],
+      "industries": [
+        "Finance"
+      ],
+      "keyPlayers": [
+        "World Bank",
+        "UN Trade and Development"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Africa"
+    ],
+    "readMinutes": 6
+  },
+  {
     "title": "The Illusion of Free Markets",
     "description": "When Capitalism Needs the Government to Make Capitalists Act",
     "date": "Wed, 23 Dec 2026 12:00:00 GMT",

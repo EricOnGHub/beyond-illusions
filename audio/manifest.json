@@ -194,5 +194,12 @@
     "durationSeconds": 668.5,
     "bytes": 2005868,
     "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-development-finance": {
+    "path": "audio/the-illusion-of-development-finance.mp3",
+    "sourceHash": "cebf7f6995e617bad475a33fe673fe65b13e73fb208164d7b5cd0eb367a79ba1",
+    "durationSeconds": 553.8,
+    "bytes": 1661708,
+    "engine": "flite-slt-24k-v1"
   }
 }
