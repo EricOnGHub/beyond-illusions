@@ -1,5 +1,42 @@
 [
   {
+    "title": "The Illusion of British Democracy",
+    "description": "When a king appoints the head of government and unelected legislators outnumber elected representatives.",
+    "date": "Sat, 26 Dec 2026 12:00:00 GMT",
+    "category": "Law & Policy",
+    "link": "https://gobeyondillusions.com/articles/the-illusion-of-british-democracy/",
+    "guid": "https://gobeyondillusions.com/articles/the-illusion-of-british-democracy/",
+    "page": "articles/the-illusion-of-british-democracy/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-british-democracy.html",
+    "tags": {
+      "countries": [
+        "United Kingdom"
+      ],
+      "regions": [
+        "Europe"
+      ],
+      "topics": [
+        "Democracy",
+        "Monarchy",
+        "Elections",
+        "Parliament"
+      ],
+      "industries": [],
+      "keyPlayers": [
+        "King Charles III",
+        "Liz Truss",
+        "Rishi Sunak",
+        "Andy Burnham",
+        "Boris Johnson",
+        "Keir Starmer"
+      ]
+    },
+    "globalSouth": false,
+    "globalSouthRegions": [],
+    "readMinutes": 6
+  },
+  {
     "title": "The Illusion of Free Markets — Part VIII",
     "description": "The Asian Economic Miracle Was No Miracle",
     "date": "Sat, 26 Dec 2026 12:00:00 GMT",

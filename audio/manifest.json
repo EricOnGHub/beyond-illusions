@@ -201,5 +201,12 @@
     "durationSeconds": 553.8,
     "bytes": 1661708,
     "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-british-democracy": {
+    "path": "audio/the-illusion-of-british-democracy.mp3",
+    "sourceHash": "02e3b35c97604b884ff205acf708ef15ffca44c5d398c5b1f558bc2bbd8d1bd1",
+    "durationSeconds": 566.3,
+    "bytes": 1699076,
+    "engine": "flite-slt-24k-v1"
   }
 }
