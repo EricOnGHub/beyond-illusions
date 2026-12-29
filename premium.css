@@ -99,3 +99,13 @@ body.reading-list-disabled [data-save],body.reading-list-disabled [data-follow]{
 .newsletter-form .preference-option{display:flex;gap:9px;align-items:flex-start;font-weight:400;padding:7px 3px;margin:0;cursor:pointer}
 .preference-option input{width:19px;height:19px;flex:none;margin-top:2px;accent-color:#bd8c3a}
 @media(max-width:720px){.preference-grid{grid-template-columns:1fr;gap:12px}.preference-group{padding:12px}}
+
+/* Keep the masthead and its two reader actions on separate rows on phones. */
+@media(max-width:720px){
+ .mast-inner{grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;padding:14px 0 10px}
+ .mast-brand{justify-content:center;min-width:0;max-width:100%;gap:8px}
+ .mast-brand img{width:34px;height:34px;flex:0 0 34px}
+ .wordmark{font-size:clamp(23px,6.1vw,34px);white-space:normal;overflow-wrap:anywhere;min-width:0}
+ .mast-tools{justify-content:center;gap:8px;max-width:100%;flex-wrap:wrap}
+ .mast-tools .icon,.mast-tools .newsletter-subscribe{min-height:44px;padding:8px 16px}
+}
