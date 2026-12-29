@@ -1,12 +1,16 @@
 {
   "publicationName": "Beyond Illusions",
-  "tagline": "Decoding the World—One Event at a Time",
+  "tagline": "Decoding the World\u2014One Event at a Time",
   "substackUrl": "https://beyondillusions.substack.com",
   "youtubeUrl": "",
   "spotifyUrl": "",
   "siteUrl": "https://gobeyondillusions.com/",
   "features": {
     "readingList": false,
-    "newsletter": false
+    "newsletter": true
+  },
+  "newsletter": {
+    "provider": "buttondown",
+    "buttondownUsername": ""
   }
 }

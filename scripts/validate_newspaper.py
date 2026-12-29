@@ -3,6 +3,7 @@ from lxml import html
 from urllib.parse import urlsplit, unquote, urljoin
 import json, hashlib, copy
 from site_metadata import CONFIG, SITE, SOCIAL
+from newsletter import username, CONTENT
 from global_south import REGIONS, REGION_SLUGS, classify
 from editorial_series import series_catalog
 from lxml import etree
@@ -134,7 +135,7 @@ home=html.parse(str(root/'index.html'))
 reading_enabled=CONFIG.get('features',{}).get('readingList',True)
 newsletter_enabled=CONFIG.get('features',{}).get('newsletter',True)
 assert bool(home.xpath('//main//a[@href="reading/"]'))==reading_enabled, 'Reading-list promotion visibility mismatch'
-assert bool(home.xpath('//main//a[@href="https://beyondillusions.substack.com/subscribe"]'))==newsletter_enabled, 'Newsletter promotion visibility mismatch'
+assert bool(home.xpath('//main//section[contains(@class,"newsletter-panel")]'))==newsletter_enabled, 'Newsletter promotion visibility mismatch'
 assert (root/'reading/index.html').is_file(), 'Reading-list route must be retained'
 assert 'body.reading-list-disabled [data-save],body.reading-list-disabled [data-follow]{display:none!important}' in (root/'premium.css').read_text(), 'Missing reader feature visibility styles'
 assert home.xpath('//*[@id="global-south"]//a[@class="gs-region-link"]/@href')==regional_paths[1:], 'Missing homepage regions'
@@ -164,7 +165,7 @@ for p in root.rglob('index.html'):
  utility=d.xpath('//div[contains(concat(" ",normalize-space(@class)," ")," utility ")]//a')
  assert any(a.text_content()=='My reading list' for a in utility)==reading_enabled, ('Reading-list header visibility mismatch',p)
  assert any(a.text_content()=='Newsletter' for a in utility)==newsletter_enabled, ('Newsletter header visibility mismatch',p)
- assert bool(d.xpath('//header//a[@href="https://beyondillusions.substack.com/subscribe"]'))==newsletter_enabled, ('Subscribe control visibility mismatch',p)
+ assert bool(d.xpath('//header//a[contains(@class,"newsletter-subscribe")]'))==newsletter_enabled, ('Subscribe control visibility mismatch',p)
  assert ('reading-list-disabled' in (d.xpath('//body/@class') or [''])[0].split())== (not reading_enabled), ('Reading list control visibility mismatch',p)
  assert len(d.xpath('//header//button[@id="search-toggle"]'))==1, ('Search header control missing',p)
  nav=d.xpath('//nav[@class="nav"]//a')
@@ -177,4 +178,23 @@ for p in root.rglob('index.html'):
   t=(p.parent/unquote(u.path)).resolve()
   if t.is_dir():t=t/'index.html'
   assert t.exists(),(p,h)
+feed=etree.parse(str(root/'newsletter.xml'))
+items=feed.xpath('/rss/channel/item')
+assert len(items)==min(30,len(posts))
+assert [x.findtext('guid') for x in items]==[SITE+a['page'] for a in posts[:30]], 'Newsletter feed differs from published archive'
+for item in items:
+ assert item.findtext('link')==item.findtext('guid')
+ body=html.fragment_fromstring(item.findtext('{'+CONTENT+'}encoded'),create_parent='div')
+ assert body.xpath('.//a[@href=$url]',url=item.findtext('link')), 'Missing article link in newsletter'
+ assert 'By Eric Sarabia, Esq.' in body.text_content()
+if newsletter_enabled:
+ handle=username(CONFIG)
+ for path in ['index.html','newsletter/index.html']+[a['page']+'index.html' for a in posts]:
+  d=html.parse(str(root/path))
+  assert d.xpath('//section[contains(@class,"newsletter-panel")]'), ('Missing newsletter panel',path)
+  forms=d.xpath('//form[contains(@class,"newsletter-form")]')
+  assert bool(forms)==bool(handle), ('Newsletter readiness mismatch',path)
+  if handle:
+   assert forms[0].get('action')=='https://buttondown.com/api/emails/embed-subscribe/'+handle
+   assert forms[0].xpath('.//input[@type="email"][@name="email"][@required]')
 print(f'Validated {len(posts)} complete articles, narration files, Global South regional sections, editorial series, search index and internal links.')
