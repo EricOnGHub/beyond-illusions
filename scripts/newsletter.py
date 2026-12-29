@@ -52,7 +52,7 @@ def panel(config, location, base=''):
     heading = 'Receive Beyond Illusions in your inbox'
     if handle:
         action = 'https://buttondown.com/api/emails/embed-subscribe/' + E(handle)
-        description = 'Independent analysis of geopolitics, economics and global capital flows, delivered when new articles are published.'
+        description = ('Independent analysis of geopolitics, economics and global capital flows, delivered when new articles are published.' if config['newsletter'].get('deliveryEnabled') else 'Sign up now to receive independent analysis of geopolitics, economics and global capital flows when newsletter delivery launches.')
         choices = ''
         if landing and preferences_ready(config):
             choices = '<p class="newsletter-note">Choose as many interests as you like, or leave them blank for general coverage. You can update them later.</p>' + preference_groups(config, True)

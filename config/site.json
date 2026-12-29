@@ -11,7 +11,7 @@
   },
   "newsletter": {
     "provider": "buttondown",
-    "buttondownUsername": "",
+    "buttondownUsername": "beyondillusions",
     "preferencesEnabled": false,
     "preferences": {
       "topics": [
@@ -94,6 +94,7 @@
           "Oceania"
         ]
       ]
-    }
+    },
+    "deliveryEnabled": false
   }
 }

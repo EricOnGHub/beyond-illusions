@@ -37,3 +37,5 @@ Provider documentation:
 - https://docs.buttondown.com/portal
 - https://docs.buttondown.com/building-your-subscriber-base
 - https://docs.buttondown.com/segmenting-your-audience
+
+Set `newsletter.deliveryEnabled` to true only when the real RSS delivery automation has been tested and enabled. Until then the public signup invites readers to register ahead of launch. The account handle is beyondillusions.
