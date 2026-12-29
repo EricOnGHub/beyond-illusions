@@ -11,7 +11,46 @@ function saveButtons(){ $$('[data-save]').forEach(b=>{const yes=saved.includes(b
 function theme(){document.body.classList.toggle('dark-mode',get('dark',false));let t=$('#theme');if(t){t.textContent=get('dark',false)?'Light mode':'Dark mode';t.setAttribute('aria-pressed',String(get('dark',false)))}}
 theme();saveButtons();
 $('#theme')?.addEventListener('click',()=>{put('dark',!get('dark',false));theme()});
-$('#search-toggle')?.addEventListener('click',()=>{let p=$('#site-search');p.hidden=!p.hidden;$('#search-toggle').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)p.querySelector('input').focus()});
+// Keep the full desktop navigation; enhance small screens with a keyboard-accessible disclosure.
+const mobileViewport=window.matchMedia('(max-width:760px)');
+function initMobileNavigation(){
+  const nav=$('nav[aria-label="Sections"]'), original=nav?.querySelector('.wrap');
+  if(!original)return ()=>{};
+  const links=[...original.querySelectorAll('a')];
+  if(!links.length)return ()=>{};
+  const mobile=document.createElement('div');mobile.className='wrap mobile-nav';
+  const quick=document.createElement('div');quick.className='mobile-quick';
+  const menu=document.createElement('div');menu.className='mobile-sections';menu.id='mobile-sections';menu.hidden=true;
+  const labels=['Home','Global South','Intelligence'];
+  for(const label of labels){
+    const link=links.find(a=>a.textContent.trim()===label);
+    if(link)quick.append(link.cloneNode(true));
+  }
+  for(const link of links)if(!labels.includes(link.textContent.trim()))menu.append(link.cloneNode(true));
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='section-toggle';
+  toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',menu.id);toggle.textContent='Sections ▾';
+  quick.append(toggle);mobile.append(quick,menu);nav.append(mobile);nav.classList.add('mobile-ready');
+  const close=(focus=false)=>{menu.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.textContent='Sections ▾';if(focus)toggle.focus()};
+  toggle.addEventListener('click',()=>{
+    if(!menu.hidden){close();return}
+    const search=$('#site-search');if(search)search.hidden=true;
+    $('#search-toggle')?.setAttribute('aria-expanded','false');
+    menu.hidden=false;toggle.setAttribute('aria-expanded','true');toggle.textContent='Sections ▴';
+  });
+  nav.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close(true)}});
+  document.addEventListener('click',e=>{if(!menu.hidden&&!nav.contains(e.target))close()});
+  mobileViewport.addEventListener('change',()=>close());
+  return close;
+}
+const closeSections=initMobileNavigation();
+$('#search-toggle')?.addEventListener('click',()=>{
+  const p=$('#site-search'),button=$('#search-toggle');if(!p)return;
+  p.hidden=!p.hidden;button.setAttribute('aria-expanded',String(!p.hidden));
+  if(!p.hidden){closeSections();p.querySelector('input')?.focus()}
+});
+$('#site-search')?.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){$('#site-search').hidden=true;$('#search-toggle')?.setAttribute('aria-expanded','false');$('#search-toggle')?.focus()}
+});
 document.addEventListener('click',e=>{let b=e.target.closest('[data-save]');if(b){let id=b.dataset.save;saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];put('saved',saved);saveButtons();if($('#saved-list'))renderSaved()}
  b=e.target.closest('[data-follow]');if(b){let id=b.dataset.follow;followed=followed.includes(id)?followed.filter(x=>x!==id):[...followed,id];put('followed',followed);followButtons();if($('#saved-list'))renderSaved()}
 });
@@ -152,7 +191,15 @@ function initArticleAudio(article) {
   window.addEventListener('pagehide', () => { media.pause(); cancelVoice(); });
 }
 
-const article=$('.article-text');if(article){const id=article.dataset.page;let rec=get('recent',[]).filter(x=>x!==id);put('recent',[id,...rec].slice(0,15));const setSize=n=>{document.documentElement.style.setProperty('--scale',n);put('scale',n)};setSize(get('scale',1));$('#size-up')?.addEventListener('click',()=>setSize(Math.min(1.6,get('scale',1)+.1)));$('#size-down')?.addEventListener('click',()=>setSize(Math.max(.85,get('scale',1)-.1)));$('#print')?.addEventListener('click',()=>print());$('#share')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#share').textContent='Link copied'}}catch{}});initArticleAudio(article);function progress(){let total=article.offsetTop+article.offsetHeight-window.innerHeight;$('#progress').style.width=Math.min(100,Math.max(0,100*window.scrollY/Math.max(1,total)))+'%'}window.addEventListener('scroll',progress,{passive:true});progress()}
+const article=$('.article-text');if(article){const id=article.dataset.page;let rec=get('recent',[]).filter(x=>x!==id);put('recent',[id,...rec].slice(0,15));const setSize=n=>{document.documentElement.style.setProperty('--scale',n);put('scale',n)};setSize(get('scale',1));$('#size-up')?.addEventListener('click',()=>setSize(Math.min(1.6,get('scale',1)+.1)));$('#size-down')?.addEventListener('click',()=>setSize(Math.max(.85,get('scale',1)-.1)));$('#print')?.addEventListener('click',()=>print());$('#share')?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#share').textContent='Link copied'}}catch{}});initArticleAudio(article);const contents=$('.toc details');
+if(contents){
+  const adjustContents=()=>{contents.open=!mobileViewport.matches};
+  adjustContents();mobileViewport.addEventListener('change',adjustContents);
+  contents.addEventListener('click',e=>{if(mobileViewport.matches&&e.target.closest('a[href^="#"]'))contents.open=false});
+}
+const bar=$('#progress');
+function progress(){if(!bar)return;const rect=article.getBoundingClientRect(),readingTop=70;const distance=Math.max(1,rect.height-window.innerHeight+readingTop);bar.style.width=Math.min(100,Math.max(0,100*(readingTop-rect.top)/distance))+'%'}
+window.addEventListener('scroll',progress,{passive:true});window.addEventListener('resize',progress);if('ResizeObserver'in window)new ResizeObserver(progress).observe(article);progress()}
 async function indicators(){if(!$('#indicator-grid'))return;const codes=[['NY.GDP.MKTP.CD','World GDP','USD',v=>'$'+(v/1e12).toFixed(1)+'T'],['FP.CPI.TOTL.ZG','Global inflation','annual %',v=>v.toFixed(1)+'%'],['NE.TRD.GNFS.ZS','Global trade','% of GDP',v=>v.toFixed(1)+'%']];await Promise.all(codes.map(async ([code,label,unit,fmt])=>{let el=document.querySelector('[data-indicator="'+code+'"]');try{let r=await fetch('https://api.worldbank.org/v2/country/WLD/indicator/'+code+'?format=json&per_page=15',{signal:AbortSignal.timeout(9000)});let j=await r.json();let row=j[1].find(x=>x.value!==null);if(!row)throw Error();el.querySelector('strong').textContent=fmt(row.value);el.querySelector('.status').textContent='World Bank · '+row.date+' · '+unit}catch{el.querySelector('.status').textContent='Data unavailable; open source below'}}))}
 indicators();
 
