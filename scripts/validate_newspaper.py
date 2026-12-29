@@ -3,7 +3,7 @@ from lxml import html
 from urllib.parse import urlsplit, unquote, urljoin
 import json, hashlib, copy
 from site_metadata import CONFIG, SITE, SOCIAL
-from newsletter import username, CONTENT
+from newsletter import username, CONTENT, panel, preferences_ready
 from global_south import REGIONS, REGION_SLUGS, classify
 from editorial_series import series_catalog
 from lxml import etree
@@ -197,4 +197,27 @@ if newsletter_enabled:
   if handle:
    assert forms[0].get('action')=='https://buttondown.com/api/emails/embed-subscribe/'+handle
    assert forms[0].xpath('.//input[@type="email"][@name="email"][@required]')
+# Verify the subscriber-preference contract and the welcome-email preview.
+if newsletter_enabled:
+ prefs=CONFIG['newsletter']['preferences']
+ for key, options in prefs.items():
+  assert key in {'topics','regions'} and len(options)>0
+  assert len({v for v,label in options})==len(options), ('Duplicate preference values',key)
+ landing=html.parse(str(root/'newsletter/index.html'))
+ assert len(landing.xpath('//*[@id="newsletter-preferences"]'))==1
+ assert landing.xpath('//a[@href="../newsletter/welcome-email.html"]')
+ assert bool(landing.xpath('//input[starts-with(@name,"metadata__")]'))==preferences_ready(CONFIG)
+ # Exercise configured signup without sending any data to a third party.
+ test=copy.deepcopy(CONFIG)
+ test['newsletter']['buttondownUsername']='example-test'
+ test['newsletter']['preferencesEnabled']=True
+ form=html.fragment_fromstring(panel(test,'landing'),create_parent='div')
+ assert form.xpath('//form/@action')==['https://buttondown.com/api/emails/embed-subscribe/example-test']
+ for key,options in prefs.items():
+  assert form.xpath('//input[@type="checkbox" and @name=$name]/@value',name='metadata__'+key)==[v for v,label in options]
+  assert not form.xpath('//input[@name=$name][@required]',name='metadata__'+key), 'Preferences must be optional'
+ template=(root/'content/newsletter-welcome.html').read_text()
+ assert '{{ manage_subscription_url }}' in template and '{{ unsubscribe_url }}' in template
+ preview=(root/'newsletter/welcome-email.html').read_text()
+ assert '{{' not in preview and 'Welcome email preview' in preview and 'Eric Sarabia, Esq.' in preview
 print(f'Validated {len(posts)} complete articles, narration files, Global South regional sections, editorial series, search index and internal links.')

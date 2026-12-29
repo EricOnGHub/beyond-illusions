@@ -21,23 +21,65 @@ def username(config):
     return value
 
 
+def preferences_ready(config):
+    return bool(username(config) and config.get('newsletter', {}).get('preferencesEnabled'))
+
+
+def preference_groups(config, interactive=False):
+    """Use Buttondown's documented multi-select input format.
+    The owner must first verify option IDs in the real provider embed snippet.
+    """
+    prefs = config['newsletter']['preferences']
+    groups = []
+    for key, title in [('topics', 'Preferred topics'), ('regions', 'Preferred regions')]:
+        choices = prefs[key]
+        if interactive:
+            fields = ''.join(f'<label class="preference-option"><input type="checkbox" name="metadata__{E(key)}" value="{E(value)}"><span>{E(label)}</span></label>' for value, label in choices)
+            groups.append(f'<fieldset class="preference-group"><legend>{title}</legend><div class="preference-options">{fields}</div></fieldset>')
+        else:
+            fields = ''.join(f'<li>{E(label)}</li>' for _, label in choices)
+            groups.append(f'<div class="preference-group"><h3>{title}</h3><ul class="preference-options">{fields}</ul></div>')
+    return '<div class="preference-grid">' + ''.join(groups) + '</div>'
+
+
 def panel(config, location, base=''):
     """Only show a real form once the account-specific endpoint is configured."""
     if not config.get('features', {}).get('newsletter'):
         return ''
     handle = username(config)
     field_id = 'newsletter-email-' + location
+    landing = location == 'landing'
     heading = 'Receive Beyond Illusions in your inbox'
     if handle:
         action = 'https://buttondown.com/api/emails/embed-subscribe/' + E(handle)
-        controls = f'''<form action="{action}" method="post" class="newsletter-form">
-<label for="{field_id}">Email address</label><div class="newsletter-fields"><input id="{field_id}" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><input type="hidden" name="embed" value="1"><button class="btn gold" type="submit">Subscribe</button></div>
-<p class="newsletter-note">By subscribing, you agree to receive Beyond Illusions emails. Unsubscribe at any time. <a href="https://buttondown.com/privacy">Email privacy</a>.</p></form>'''
         description = 'Independent analysis of geopolitics, economics and global capital flows, delivered when new articles are published.'
+        choices = ''
+        if landing and preferences_ready(config):
+            choices = '<p class="newsletter-note">Choose as many interests as you like, or leave them blank for general coverage. You can update them later.</p>' + preference_groups(config, True)
+        controls = f'''<form action="{action}" method="post" class="newsletter-form">
+<label for="{field_id}">Email address</label><div class="newsletter-fields"><input id="{field_id}" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><input type="hidden" name="embed" value="1">{'<button class="btn gold" type="submit">Subscribe</button>' if not choices else ''}</div>{choices}{'<button class="btn gold" type="submit">Subscribe</button>' if choices else ''}
+<p class="newsletter-note">By subscribing, you agree to receive Beyond Illusions emails. Unsubscribe at any time. <a href="https://buttondown.com/privacy">Email privacy</a>.</p></form>'''
+        if not landing and preferences_ready(config):
+            controls += f'<p class="newsletter-note"><a href="{base}newsletter/#newsletter-preferences">Choose your topics and regions</a></p>'
     else:
         description = 'Our email newsletter is being prepared. Subscription registration will open once the delivery service is connected.'
         controls = f'<p class="newsletter-note">In the meantime, <a href="{base}archive/">explore the published analysis</a> or <a href="{base}newsletter.xml">follow the RSS feed</a>.</p>'
-    return f'<section class="newsletter-panel" aria-labelledby="newsletter-heading-{location}"><div><span class="kicker">Beyond Illusions Newsletter</span><h2 id="newsletter-heading-{location}">{heading}</h2><p>{description}</p></div><div>{controls}</div></section>'
+        if not landing:
+            controls += f'<p class="newsletter-note"><a href="{base}newsletter/#newsletter-preferences">Explore newsletter interests</a></p>'
+    panel_class = 'newsletter-panel newsletter-panel-landing' if landing else 'newsletter-panel'
+    section_id = ' id="newsletter-preferences"' if landing and preferences_ready(config) else ''
+    return f'<section class="{panel_class}" aria-labelledby="newsletter-heading-{location}"{section_id}><div><span class="kicker">Beyond Illusions Newsletter</span><h2 id="newsletter-heading-{location}">{heading}</h2><p>{description}</p></div><div>{controls}</div></section>'
+
+
+def preferences_section(config, base=''):
+    ready = preferences_ready(config)
+    if ready:
+        choices = '<p>Use the subscription form above to select your interests. Already subscribed? Sign in securely to update them.</p><p><a class="btn dark" href="https://buttondown.com/login?subscriber=1">Manage my preferences</a></p>'
+        section_id = 'newsletter-manage'
+    else:
+        choices = '<p>These optional preferences will be available when newsletter registration is activated. Readers will be able to select multiple interests or receive general coverage.</p>' + preference_groups(config)
+        section_id = 'newsletter-preferences'
+    return f'<section class="section newsletter-preferences" id="{section_id}"><h2 class="section-title">Make it your newsletter</h2>{choices}<p class="status">Your selections help us personalize future editions. You will continue to receive new articles by default.</p><p><a class="more" href="{base}newsletter/welcome-email.html">Preview the welcome email →</a></p></section>'
 
 
 def article_email(a, site):

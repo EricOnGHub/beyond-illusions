@@ -11,6 +11,89 @@
   },
   "newsletter": {
     "provider": "buttondown",
-    "buttondownUsername": ""
+    "buttondownUsername": "",
+    "preferencesEnabled": false,
+    "preferences": {
+      "topics": [
+        [
+          "geopolitics",
+          "Geopolitics & international relations"
+        ],
+        [
+          "economics",
+          "Economics & free markets"
+        ],
+        [
+          "capital-flows",
+          "Capital flows & financial markets"
+        ],
+        [
+          "international-law",
+          "International law & sovereignty"
+        ],
+        [
+          "trade-industry",
+          "Trade, industry & industrial policy"
+        ],
+        [
+          "development",
+          "Development finance & global inequality"
+        ],
+        [
+          "democracy",
+          "Democracy, governance & power"
+        ],
+        [
+          "facts-narrative",
+          "Facts, media & narratives"
+        ]
+      ],
+      "regions": [
+        [
+          "global-south",
+          "Global South"
+        ],
+        [
+          "latin-america-caribbean",
+          "Latin America & Caribbean"
+        ],
+        [
+          "east-asia",
+          "East Asia"
+        ],
+        [
+          "south-asia",
+          "South Asia"
+        ],
+        [
+          "southeast-asia",
+          "Southeast Asia"
+        ],
+        [
+          "central-asia",
+          "Central Asia"
+        ],
+        [
+          "west-asia",
+          "West Asia / Middle East"
+        ],
+        [
+          "africa",
+          "Africa"
+        ],
+        [
+          "europe",
+          "Europe"
+        ],
+        [
+          "north-america",
+          "North America"
+        ],
+        [
+          "oceania",
+          "Oceania"
+        ]
+      ]
+    }
   }
 }

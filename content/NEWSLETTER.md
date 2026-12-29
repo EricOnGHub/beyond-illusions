@@ -17,3 +17,23 @@ Provider documentation:
 - https://docs.buttondown.com/building-your-subscriber-base
 - https://docs.buttondown.com/rss-to-email
 - https://docs.buttondown.com/configuration-and-branding
+
+## Welcome email and subscriber interests
+
+**Subject:** Welcome to Beyond Illusions — Look beyond the headlines
+
+Use the body in `content/newsletter-welcome.html` in Buttondown's welcome email settings (Settings → Subscribing → Welcome). Send immediately after subscription confirmation, not before. Keep the personalized `{{ manage_subscription_url }}` and `{{ unsubscribe_url }}` variables intact; enable the Portal and confirm the email retains the required sender/footer details. Preview the actual email in Buttondown and send a test before activation. The public design preview is https://gobeyondillusions.com/newsletter/welcome-email.html; it does not contain actual subscriber tokens.
+
+Configure two optional multi-select subscribe form inputs in Buttondown: `topics` and `regions`. The canonical labels and proposed option IDs are in `config/site.json` under `newsletter.preferences`. Confirm exact option IDs from Buttondown's generated embed form (replace the proposed IDs in configuration with provider-issued IDs if they differ). Enable the Portal so subscribers can edit choices securely using their personalized link. If desired, enable automatic tagging of the fields where supported.
+
+Set `newsletter.preferencesEnabled` to true only after confirming the fields, option IDs and Portal are configured. Test the full form with multiple topics and regions, no preferences, and an existing subscriber changing preferences; check those values in Buttondown. The site posts selected options directly to Buttondown, without storing private data locally or supplying API credentials. Registration is disabled until a real account username is configured.
+
+All approved article publications continue to go to the general audience by default. Preferences enable targeted editions or future segmentation; they do not presently suppress articles from the general feed. Before enabling targeted automatic delivery, confirm provider routing support or implement a single deduplicated dispatch per article that honors the selected options, subscriber consent, unsubscribe status and general-audience defaults. Do not configure multiple overlapping feed automations that send duplicate copies.
+
+Custom welcome emails require the appropriate Buttondown plan, as do some segmentation features. Review current pricing before authorizing payment.
+
+Provider documentation:
+- https://docs.buttondown.com/transactional-emails-welcome
+- https://docs.buttondown.com/portal
+- https://docs.buttondown.com/building-your-subscriber-base
+- https://docs.buttondown.com/segmenting-your-audience
