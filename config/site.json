@@ -12,7 +12,7 @@
   "newsletter": {
     "provider": "buttondown",
     "buttondownUsername": "beyondillusions",
-    "preferencesEnabled": false,
+    "preferencesEnabled": true,
     "preferences": {
       "topics": [
         [
@@ -95,6 +95,6 @@
         ]
       ]
     },
-    "deliveryEnabled": false
+    "deliveryEnabled": true
   }
 }
