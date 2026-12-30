@@ -1,5 +1,64 @@
 [
   {
+    "title": "Artificial Intelligence and the Global South",
+    "description": "If Europe Can Pursue AI Sovereignty, Why Can't Latin America and Africa?",
+    "date": "Wed, 30 Dec 2026 12:00:00 GMT",
+    "category": "Industries",
+    "link": "https://gobeyondillusions.com/articles/artificial-intelligence-and-the-global-south/",
+    "guid": "https://gobeyondillusions.com/articles/artificial-intelligence-and-the-global-south/",
+    "page": "articles/artificial-intelligence-and-the-global-south/",
+    "source": "website",
+    "sourceFile": "content/artificial-intelligence-and-the-global-south.html",
+    "tags": {
+      "countries": [
+        "Brazil",
+        "Mexico",
+        "Argentina",
+        "Chile",
+        "Colombia",
+        "South Africa",
+        "Kenya",
+        "Nigeria",
+        "Morocco",
+        "Egypt"
+      ],
+      "regions": [
+        "Latin America",
+        "Africa",
+        "Europe"
+      ],
+      "topics": [
+        "Industrial policy",
+        "Sovereignty",
+        "Technological sovereignty",
+        "Economic development",
+        "Global inequality",
+        "Resource extraction",
+        "Global South"
+      ],
+      "industries": [
+        "Artificial intelligence",
+        "Technology",
+        "Renewable energy"
+      ],
+      "keyPlayers": [
+        "European Union",
+        "African Union",
+        "CENIA",
+        "Masakhane",
+        "Domyn",
+        "CAF",
+        "Inter-American Development Bank"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Latin America",
+      "Africa"
+    ],
+    "readMinutes": 6
+  },
+  {
     "title": "The Illusion of Free Trade",
     "description": "How the United States paralyzed the World Trade Organization’s highest dispute settlement body while continuing to demand that other countries respect the rules of international trade.",
     "date": "Wed, 30 Dec 2026 12:00:00 GMT",

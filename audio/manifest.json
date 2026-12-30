@@ -215,5 +215,12 @@
     "durationSeconds": 467.5,
     "bytes": 1402868,
     "engine": "flite-slt-24k-v1"
+  },
+  "artificial-intelligence-and-the-global-south": {
+    "path": "audio/artificial-intelligence-and-the-global-south.mp3",
+    "sourceHash": "d7ee9ef9fad50bd2f8bcebc7fdf70a00e6a22a61e7d932600d605076f9df25d9",
+    "durationSeconds": 638.4,
+    "bytes": 1915580,
+    "engine": "flite-slt-24k-v1"
   }
 }
