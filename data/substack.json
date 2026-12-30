@@ -1,5 +1,51 @@
 [
   {
+    "title": "The Illusion of Free Trade",
+    "description": "How the United States paralyzed the World Trade Organization’s highest dispute settlement body while continuing to demand that other countries respect the rules of international trade.",
+    "date": "Wed, 30 Dec 2026 12:00:00 GMT",
+    "category": "Law & Policy",
+    "link": "https://gobeyondillusions.com/articles/the-illusion-of-free-trade/",
+    "guid": "https://gobeyondillusions.com/articles/the-illusion-of-free-trade/",
+    "page": "articles/the-illusion-of-free-trade/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-free-trade.html",
+    "tags": {
+      "countries": [
+        "United States",
+        "India",
+        "China"
+      ],
+      "regions": [
+        "Asia"
+      ],
+      "topics": [
+        "Free markets",
+        "Trade",
+        "International law",
+        "Tariffs",
+        "Subsidies",
+        "Rules-based order",
+        "Global South"
+      ],
+      "industries": [
+        "Manufacturing",
+        "Steel",
+        "Renewable energy"
+      ],
+      "keyPlayers": [
+        "World Trade Organization",
+        "Donald Trump",
+        "Barack Obama",
+        "Joe Biden"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Asia"
+    ],
+    "readMinutes": 5
+  },
+  {
     "title": "The Illusion of International Law — From Havana to Gaza",
     "description": "When the Powerful Invoke Self-Defense Against the Powerless",
     "date": "Mon, 28 Dec 2026 12:00:00 GMT",

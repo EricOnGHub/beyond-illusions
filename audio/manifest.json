@@ -208,5 +208,12 @@
     "durationSeconds": 566.3,
     "bytes": 1699076,
     "engine": "flite-slt-24k-v1"
+  },
+  "the-illusion-of-free-trade": {
+    "path": "audio/the-illusion-of-free-trade.mp3",
+    "sourceHash": "ec9fd89503d713bb87dc27a9f23e3f6238f9d1d3aa45738d04afd472d5df024b",
+    "durationSeconds": 467.5,
+    "bytes": 1402868,
+    "engine": "flite-slt-24k-v1"
   }
 }
