@@ -52,7 +52,7 @@ def panel(config, location, base=''):
     heading = 'Receive Beyond Illusions in your inbox'
     if handle:
         action = 'https://buttondown.com/api/emails/embed-subscribe/' + E(handle)
-        description = ('Independent analysis of geopolitics, economics and global capital flows, delivered when new articles are published.' if config['newsletter'].get('deliveryEnabled') else 'Sign up now to receive independent analysis of geopolitics, economics and global capital flows when newsletter delivery launches.')
+        description = ('A weekly digest of independent analysis on geopolitics, economics and global capital flows, delivered on Friday evenings.' if config['newsletter'].get('deliveryEnabled') else 'Sign up now to receive independent analysis of geopolitics, economics and global capital flows when newsletter delivery launches.')
         choices = ''
         if landing and preferences_ready(config):
             choices = '<p class="newsletter-note">Choose as many interests as you like, or leave them blank for general coverage. You can update them later.</p>' + preference_groups(config, True)
@@ -79,7 +79,7 @@ def preferences_section(config, base=''):
     else:
         choices = '<p>These optional preferences will be available when newsletter registration is activated. Readers will be able to select multiple interests or receive general coverage.</p>' + preference_groups(config)
         section_id = 'newsletter-preferences'
-    return f'<section class="section newsletter-preferences" id="{section_id}"><h2 class="section-title">Make it your newsletter</h2>{choices}<p class="status">Your selections help us personalize future editions. You will continue to receive new articles by default.</p><p><a class="more" href="{base}newsletter/welcome-email.html">Preview the welcome email →</a></p></section>'
+    return f'<section class="section newsletter-preferences" id="{section_id}"><h2 class="section-title">Make it your newsletter</h2>{choices}<p class="status">Your selections help us personalize future editions. You will continue to receive the weekly digest by default.</p><p><a class="more" href="{base}newsletter/welcome-email.html">Preview the welcome email →</a></p></section>'
 
 
 def article_email(a, site):
@@ -115,6 +115,27 @@ def article_email(a, site):
 <p style="margin:26px 0;"><a href="{E(url)}" style="display:inline-block;padding:12px 22px;background:#081a2a;color:#fffefb;font:bold 15px Arial,sans-serif;text-decoration:none;border-radius:4px;border:2px solid #bd8c3a;">{label}</a></p><p style="font:13px Arial,sans-serif;color:#57616b;">{('Read the complete analysis and source references on Beyond Illusions.' if long else 'Visit Beyond Illusions for related analysis.')}</p></div></div>'''
 
 
+def digest_excerpt(a):
+    """A concise, author-provided excerpt for a multi-article email."""
+    subtitle = ' '.join(a['description'].split())
+    root = lh.fragment_fromstring(a['body'], create_parent='div')
+    parts = [subtitle] if subtitle else []
+    words = len(subtitle.split())
+    for node in root.xpath('.//p'):
+        value = ' '.join(node.text_content().split())
+        if not value or value == subtitle or value.startswith('By Eric Sarabia'):
+            continue
+        remaining = 105 - words
+        if remaining <= 0:
+            break
+        tokens = value.split()
+        if len(tokens) > remaining:
+            value = ' '.join(tokens[:remaining]) + '…'
+        parts.append(value)
+        break
+    return ''.join('<p>' + E(part) + '</p>' for part in parts)
+
+
 def rss(data, site):
     root = ET.Element('rss', version='2.0')
     channel = ET.SubElement(root, 'channel')
@@ -125,7 +146,7 @@ def rss(data, site):
         item = ET.SubElement(channel, 'item')
         url = site + a['page']
         content = article_email(a, site)
-        for key, value in [('title', a['title']), ('link', url), ('pubDate', format_datetime(parsedate_to_datetime(a['date']))), ('category', a['category']), ('description', content), ('{'+CONTENT+'}encoded', content)]:
+        for key, value in [('title', a['title']), ('link', url), ('pubDate', format_datetime(parsedate_to_datetime(a['date']))), ('category', a['category']), ('description', digest_excerpt(a)), ('{'+CONTENT+'}encoded', content)]:
             ET.SubElement(item, key).text = value
         ET.SubElement(item, 'guid', isPermaLink='true').text = url
     return ET.tostring(root, encoding='unicode', xml_declaration=True)

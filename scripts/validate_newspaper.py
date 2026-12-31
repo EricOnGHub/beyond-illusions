@@ -193,6 +193,8 @@ assert len(items)==min(30,len(posts))
 assert [x.findtext('guid') for x in items]==[SITE+a['page'] for a in posts[:30]], 'Newsletter feed differs from published archive'
 for item in items:
  assert item.findtext('link')==item.findtext('guid')
+ excerpt=html.fragment_fromstring(item.findtext('description'),create_parent='div')
+ assert 0<len(excerpt.text_content().split())<=115 and not excerpt.xpath('.//h1|.//a'), 'Digest excerpt must be concise and unbranded'
  body=html.fragment_fromstring(item.findtext('{'+CONTENT+'}encoded'),create_parent='div')
  assert body.xpath('.//a[@href=$url]',url=item.findtext('link')), 'Missing article link in newsletter'
  assert 'By Eric Sarabia, Esq.' in body.text_content()
