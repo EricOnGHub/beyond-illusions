@@ -222,5 +222,12 @@
     "durationSeconds": 638.4,
     "bytes": 1915580,
     "engine": "flite-slt-24k-v1"
+  },
+  "african-medicine-sovereignty": {
+    "path": "audio/african-medicine-sovereignty.mp3",
+    "sourceHash": "7207e6318c9d2075ebe5bc39540bbd8b846c2a240b5d50286b47343701f3abae",
+    "durationSeconds": 561.5,
+    "bytes": 1684604,
+    "engine": "flite-slt-24k-v1"
   }
 }
