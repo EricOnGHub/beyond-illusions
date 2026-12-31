@@ -26,11 +26,20 @@ for a in posts:
   assert source.is_relative_to((root/'content').resolve()) and source.is_file(), ('Missing native source',a['title'])
   assert a['link']==SITE+a['page'], 'Website article URL mismatch'
 
+article_audio_enabled=CONFIG.get('features',{}).get('articleAudio',True)
+article_tags_enabled=CONFIG.get('features',{}).get('articleTags',True)
+article_text_size_enabled=CONFIG.get('features',{}).get('articleTextSize',True)
 # Every article not explicitly pending audio must have a valid portable narration matching its rendered text.
 audio=json.loads((root/'audio/manifest.json').read_text())
 assert set(audio)=={a['page'].strip('/').split('/')[-1] for a in posts if not a.get('audioPending')}, 'Narration index mismatch'
 for a in posts:
  slug=a['page'].strip('/').split('/')[-1]
+ doc=html.parse(str(root/a['page']/'index.html'))
+ assert bool(doc.xpath('//article/div[@class="chips"]'))==article_tags_enabled, ('Article tag list visibility mismatch',slug)
+ assert bool(doc.xpath('//*[@id="size-up"]'))==article_text_size_enabled, ('Article text-size visibility mismatch',slug)
+ assert bool(doc.xpath('//*[@id="size-down"]'))==article_text_size_enabled, ('Article text-size visibility mismatch',slug)
+ if not article_audio_enabled:
+  assert not doc.xpath('//*[@id="listen" or @id="article-audio"]|//audio[@id="narration"]|//article/noscript//a[contains(@href,".mp3")]'), ('Article audio is disabled',slug)
  if a.get('audioPending'):
   assert a.get('audioPending') is True and a.get('source')=='website', ('Invalid audio pending flag',slug)
   doc=html.parse(str(root/a['page']/'index.html'))
@@ -42,7 +51,7 @@ for a in posts:
  assert path.stat().st_size==record['bytes'] and record['durationSeconds']>10, ('Invalid audio file',slug)
  assert record['sourceHash']==hashlib.sha256((VERSION+'\n'+narration(a)).encode()).hexdigest(), ('Narration must be regenerated',slug)
  doc=html.parse(str(root/a['page']/'index.html'))
- assert doc.xpath('//audio[@id="narration"]/@src')==[f'../../audio/{slug}.mp3'], ('Missing player',slug)
+ assert doc.xpath('//audio[@id="narration"]/@src')==([f'../../audio/{slug}.mp3'] if article_audio_enabled else []), ('Player visibility mismatch',slug)
 # Validate the primary Global South section, regional memberships, and discoverability.
 # SITE is loaded from the canonical settings.
 for a,record in zip(posts,records):

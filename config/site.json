@@ -7,7 +7,10 @@
   "siteUrl": "https://gobeyondillusions.com/",
   "features": {
     "readingList": false,
-    "newsletter": true
+    "newsletter": true,
+    "articleTags": false,
+    "articleTextSize": false,
+    "articleAudio": false
   },
   "newsletter": {
     "provider": "buttondown",
