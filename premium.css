@@ -178,3 +178,9 @@ body.reading-list-disabled [data-save],body.reading-list-disabled [data-follow]{
  .edition{gap:8px}
  .story h2,.story h3{overflow-wrap:break-word}
 }
+
+/* Keep the newsletter invitation visible and touch-friendly. */
+.utility .newsletter-cta{display:inline-flex;align-items:center;min-height:36px;font-size:12px;font-weight:700;letter-spacing:.025em;text-decoration:underline;text-underline-offset:3px}
+.utility .newsletter-cta:hover{color:#fff}
+.utility .newsletter-cta:focus-visible{outline:2px solid #f2d391;outline-offset:2px}
+@media(max-width:620px){.utility .newsletter-cta{min-height:44px;font-size:13px}}

@@ -162,13 +162,13 @@ def shared_header(base,body_class=''):
  body_attrs=' class="'+E(' '.join(classes))+'"' if classes else ''
  tools=[]
  if READING_LIST_ENABLED:tools.append(link(base,'reading/','My reading list'))
- if NEWSLETTER_ENABLED:tools.append(link(base,"newsletter/","Newsletter"))
+ if NEWSLETTER_ENABLED:tools.append(link(base,"newsletter/","Subscribe to our newsletter","newsletter-cta"))
  utility_class='utility' if tools else 'utility no-reader-tools'
  utility_links='<div>'+' &nbsp;·&nbsp; '.join(tools)+'</div>' if tools else ''
  subscribe=link(base,"newsletter/","Subscribe","btn gold newsletter-subscribe") if NEWSLETTER_ENABLED else ''
  return f'''<body{body_attrs}><a class="skip" href="#main">Skip to content</a><div class="{utility_class}"><div class="wrap"><span class="edition-label">INDEPENDENT ECONOMIC & GLOBAL AFFAIRS ANALYSIS</span>{utility_links}</div></div><header class="mast"><div class="wrap mast-inner"><span class="edition-label">FACTS · CONTEXT · ANALYSIS</span><a class="mast-brand" href="{base or './'}"><img src="{base}assets/globe.svg" alt=""><span class="wordmark">Beyond Illusions</span></a><div class="mast-tools"><button class="icon" id="search-toggle" aria-expanded="false" aria-controls="site-search">Search</button>{subscribe}</div></div><p class="tagline">Decoding the World—One Event at a Time</p></header>'''
 def shell(title,desc,path,base,content,article=None):
- head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}">{seo_head(title,desc,path,article)}<link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="Beyond Illusions Newsletter" href="{base}newsletter.xml"><link rel="stylesheet" href="{base}premium.css?v={9 if path=="newsletter/" else 8}"><script defer src="{base}premium.js?v=2"></script></head>'''
+ head=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081a2a"><meta name="site-root" content="{E(base or './')}">{seo_head(title,desc,path,article)}<link rel="icon" href="{base}assets/globe.svg"><link rel="manifest" href="{base}manifest.webmanifest"><link rel="alternate" type="application/rss+xml" title="Beyond Illusions Newsletter" href="{base}newsletter.xml"><link rel="stylesheet" href="{base}premium.css?v=10"><script defer src="{base}premium.js?v=2"></script></head>'''
  header=shared_header(base)+f'''{section_nav(base,path)}<div class="searchbar" id="site-search" hidden><form class="wrap" action="{base}archive/"><label for="global-q">Search articles</label><input id="global-q" name="q" type="search" placeholder="Countries, industries, people, topics…"><button class="btn dark">Search</button></form></div>'''
  footer=f'''<footer class="foot"><div class="wrap"><div><strong>Beyond Illusions</strong><p>Independent analysis by Eric Sarabia, Esq.</p></div><div>{link(base,'about/','About & editorial standards')}{link(base,'research/','Research library')}{link(base,'sitemap.xml','Sitemap')}<a href="https://beyondillusions.substack.com/">Substack</a><p><button class="icon" id="theme">Dark mode</button></p></div></div></footer></body></html>'''
  return head+header+f'<main id="main" class="wrap">{content}</main>'+footer
@@ -342,7 +342,7 @@ for name in STATIC_PAGES:
  if n!=1:raise ValueError('Missing shared header on '+name)
  updated,n=re.subn(r'<nav class="nav" aria-label="Sections">.*?</nav>',lambda _:section_nav(base,name.removesuffix('index.html')),updated,count=1,flags=re.S)
  if n!=1:raise ValueError('Missing shared nav on '+name)
- updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=8', updated)
+ updated=re.sub(r'premium\.css\?v=\d+', 'premium.css?v=10', updated)
  updated=update_static_head(updated,name.removesuffix('index.html'))
  if updated!=original:p.write_text(updated,encoding='utf-8')
 paths=['','archive/','capital/','intelligence/','dashboard/','research/','reading/','facts/','about/','podcast/','series/']+(['newsletter/'] if NEWSLETTER_ENABLED else [])+list(audience_hubs)+[g['path'] for g in series_groups]+gs_pages+allpages+[a['page'] for a in data]

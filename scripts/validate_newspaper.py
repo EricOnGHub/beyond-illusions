@@ -164,7 +164,7 @@ for p in root.rglob('index.html'):
   assert article['url']==canonical and article['headline']==post['title'] and article['datePublished']==parsedate_to_datetime(post['date']).isoformat(), ('Article schema mismatch',p)
  utility=d.xpath('//div[contains(concat(" ",normalize-space(@class)," ")," utility ")]//a')
  assert any(a.text_content()=='My reading list' for a in utility)==reading_enabled, ('Reading-list header visibility mismatch',p)
- assert any(a.text_content()=='Newsletter' for a in utility)==newsletter_enabled, ('Newsletter header visibility mismatch',p)
+ assert any(a.text_content()=='Subscribe to our newsletter' and 'newsletter-cta' in a.get('class','').split() for a in utility)==newsletter_enabled, ('Newsletter header visibility mismatch',p)
  assert bool(d.xpath('//header//a[contains(@class,"newsletter-subscribe")]'))==newsletter_enabled, ('Subscribe control visibility mismatch',p)
  assert ('reading-list-disabled' in (d.xpath('//body/@class') or [''])[0].split())== (not reading_enabled), ('Reading list control visibility mismatch',p)
  assert len(d.xpath('//header//button[@id="search-toggle"]'))==1, ('Search header control missing',p)
