@@ -1,5 +1,46 @@
 [
   {
+    "title": "The Illusion of Financial Transparency",
+    "description": "How the United States helped establish global standards for identifying the true owners of companies, then exempted its own companies from reporting.",
+    "date": "Fri, 01 Jan 2027 12:00:00 GMT",
+    "category": "Law & Policy",
+    "link": "https://gobeyondillusions.com/articles/the-illusion-of-financial-transparency/",
+    "guid": "https://gobeyondillusions.com/articles/the-illusion-of-financial-transparency/",
+    "page": "articles/the-illusion-of-financial-transparency/",
+    "source": "website",
+    "sourceFile": "content/the-illusion-of-financial-transparency.html",
+    "tags": {
+      "countries": [
+        "United States",
+        "Angola",
+        "Kenya"
+      ],
+      "regions": [
+        "Africa"
+      ],
+      "topics": [
+        "Financial transparency",
+        "Beneficial ownership",
+        "Money laundering",
+        "International law",
+        "Global South"
+      ],
+      "industries": [
+        "Financial services"
+      ],
+      "keyPlayers": [
+        "Financial Action Task Force",
+        "U.S. Treasury",
+        "FinCEN"
+      ]
+    },
+    "globalSouth": true,
+    "globalSouthRegions": [
+      "Africa"
+    ],
+    "readMinutes": 6
+  },
+  {
     "title": "A Blueprint for the Global South: If Europe Can Secure Its Medicine Supply, Why Can't Africa?",
     "description": "Part II | Do as they do, not as they say.",
     "date": "Thu, 31 Dec 2026 12:00:00 GMT",
