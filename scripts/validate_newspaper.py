@@ -14,7 +14,7 @@ posts=json.loads((root/'data/substack.json').read_text())
 index=json.loads((root/'data/research.json').read_text())
 assert len(posts)==len(index)>0
 assert len({a['page'] for a in posts})==len(posts), 'Duplicate article URLs'
-assert len({a['title'].casefold() for a in posts})==len(posts), 'Duplicate titles'
+assert len({(a['title'].casefold(), a['description'].casefold()) for a in posts})==len(posts), 'Duplicate title and subtitle combinations'
 assert [a['date'] for a in posts]==[a['date'] for a in sorted(posts,key=lambda a:parsedate_to_datetime(a['date']),reverse=True)], 'Manifest must be newest first'
 records=[json.loads((root/p).read_text()) for p in index]
 assert [x['page'] for x in records]==[a['page'] for a in posts], 'Search order differs from manifest'

@@ -71,7 +71,7 @@ def main():
     entries = json.loads(MANIFEST.read_text(encoding="utf-8"))
     page = f"articles/{slug}/"
     source = f"content/{slug}.html"
-    if any(a["page"] == page or a["title"].casefold() == title.casefold() for a in entries) or (ROOT/source).exists():
+    if any(a["page"] == page or (a["title"].casefold() == title.casefold() and a["description"].casefold() == subtitle.casefold()) for a in entries) or (ROOT/source).exists():
         raise ValueError("Article already exists; use editorial correction workflow, not a duplicate")
     if (ROOT/page/"index.html").exists():
         raise ValueError("Article path already exists")
