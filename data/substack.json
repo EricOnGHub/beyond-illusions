@@ -42,7 +42,10 @@
     "globalSouthRegions": [
       "Asia"
     ],
-    "readMinutes": 6
+    "readMinutes": 6,
+    "series": "The Illusion of International Law",
+    "seriesPart": 4,
+    "seriesDescription": "Examining how international law is invoked, selectively applied, or disregarded by powerful states, and what this means for sovereignty, territorial integrity, and accountability."
   },
   {
     "title": "The Illusion of Financial Transparency",
@@ -283,7 +286,10 @@
       "Latin America",
       "Asia"
     ],
-    "readMinutes": 7
+    "readMinutes": 7,
+    "series": "The Illusion of International Law",
+    "seriesPart": 2,
+    "seriesDescription": "Examining how international law is invoked, selectively applied, or disregarded by powerful states, and what this means for sovereignty, territorial integrity, and accountability."
   },
   {
     "title": "The Illusion of International Law — America Bombs Cuba",
@@ -330,7 +336,10 @@
     "globalSouthRegions": [
       "Latin America"
     ],
-    "readMinutes": 7
+    "readMinutes": 7,
+    "series": "The Illusion of International Law",
+    "seriesPart": 3,
+    "seriesDescription": "Examining how international law is invoked, selectively applied, or disregarded by powerful states, and what this means for sovereignty, territorial integrity, and accountability."
   },
   {
     "title": "The Illusion of British Democracy",
@@ -678,7 +687,10 @@
     "globalSouthRegions": [
       "Latin America"
     ],
-    "readMinutes": 8
+    "readMinutes": 8,
+    "series": "The Illusion of International Law",
+    "seriesPart": 1,
+    "seriesDescription": "Examining how international law is invoked, selectively applied, or disregarded by powerful states, and what this means for sovereignty, territorial integrity, and accountability."
   },
   {
     "title": "The Illusion of Western Superiority — Part I",
